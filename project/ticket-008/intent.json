@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-008",
+  "summary": "Define moderation of people and agents",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-008/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/**",
+    "examples/**",
+    "schemas/**",
+    "standard/**",
+    "tests/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ca2ed82610b2958f889dcfc111803e68ed88ad1c",
+    "targetBranch": "main",
+    "outcome": "People and agents share one room in which anyone can stop work, only people let it go on and the owner decides conflicts.",
+    "nonGoals": [
+      "Change the conversation event log.",
+      "Authenticate members.",
+      "Connect real agents."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep moderation in its own log beside the conversation log, and let the worker check both logs and their last sequence numbers before it acts.",
+      "components": [
+        {
+          "name": "contract",
+          "paths": [
+            "docs/**",
+            "schemas/**",
+            "standard/**",
+            "examples/**",
+            "tests/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m unittest discover -s tests",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "A synthetic room with 2 people and 3 agents covers roles, stop and conflict; a lost stop is tested on the uribus transport."
+      }
+    ]
+  }
+}
