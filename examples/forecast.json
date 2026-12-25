@@ -1,0 +1,374 @@
+{
+  "history": {
+    "forecasts": [
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:1",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:2",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:3",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:4",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:5",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:6",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:7",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:8",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      },
+      {
+        "schema": "wellmanifest.conversation/forecast/v1alpha1",
+        "subject": "urn:example:work:9",
+        "cohort": "review",
+        "issued_at": "2026-12-25T00:00:00Z",
+        "from": "started",
+        "to": "finished",
+        "seconds": {
+          "low": 60,
+          "middle": 120,
+          "high": 240
+        },
+        "basis": [],
+        "known": [
+          "Size of the change"
+        ],
+        "unknown": [
+          "Time of the reviewer"
+        ]
+      }
+    ],
+    "outcomes": [
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:50ac34b710860cc5be0de9cb5b1e50b16f69b01c6c7c3f40362e6d7549bd2261",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:02:40Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:1"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:4c25406ea0fb9adb6853e824b62881ce319d7e068d43f07b65e384c5acc05829",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:01:45Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:2"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:67f36090ee92f6cf6bd5d77bb95f9e62b466f332430d1adc8e2ad62040fcbd4b",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:03:10Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:3"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:0481ed4268df99ffa1b54a0d9045c83898e390cb8b047e362a61885724cb6749",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:02:20Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:4"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:176c451eddc030a97aa87338ac432e59640279964bc5c2702243d86db9fec548",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:03:40Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:5"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:0702dc9634fdc5e618fb27afa3d837070d53858af7dcc70ad42128f8604c6dca",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:02:10Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:6"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:04abea815fcf99833f78a5332ef360af98a014cb402d0113a46e51908dddb63c",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:03:00Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:7"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:3074e6435244926ce12878da3e9c35daab42d2d97d11111ca181917ed1af4249",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:04:30Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:8"
+      },
+      {
+        "schema": "wellmanifest.conversation/outcome/v1alpha1",
+        "forecast": "sha256:69f63b2cd05d9c7847f4cbae64f14674c2501bdc5a95e894adf91393b6ab2ee4",
+        "recorded_at": "2026-12-25T00:33:20Z",
+        "result": "completed",
+        "points": {
+          "accepted": null,
+          "started": "2026-12-25T00:00:10Z",
+          "finished": "2026-12-25T00:02:30Z",
+          "delivered": null
+        },
+        "evidence": "urn:example:receipt:9"
+      }
+    ]
+  },
+  "forecast": {
+    "schema": "wellmanifest.conversation/forecast/v1alpha1",
+    "subject": "urn:example:work:10",
+    "cohort": "review",
+    "issued_at": "2026-12-25T01:00:00Z",
+    "from": "started",
+    "to": "finished",
+    "seconds": {
+      "low": 95,
+      "middle": 150,
+      "high": 260
+    },
+    "basis": [
+      "urn:example:work:1",
+      "urn:example:work:2",
+      "urn:example:work:3",
+      "urn:example:work:4",
+      "urn:example:work:5",
+      "urn:example:work:6",
+      "urn:example:work:7",
+      "urn:example:work:8",
+      "urn:example:work:9"
+    ],
+    "known": [
+      "Nine earlier reviews"
+    ],
+    "unknown": [
+      "Whether the tests need repair"
+    ]
+  },
+  "outcome": {
+    "schema": "wellmanifest.conversation/outcome/v1alpha1",
+    "forecast": "sha256:0ceb44d2a9d5d383bb05bac70e8ec4785d4af9f0b34289b41e0f01c33a1af0dc",
+    "recorded_at": "2026-12-25T01:10:00Z",
+    "result": "completed",
+    "points": {
+      "accepted": null,
+      "started": "2026-12-25T01:01:00Z",
+      "finished": "2026-12-25T01:06:10Z",
+      "delivered": null
+    },
+    "evidence": "urn:example:receipt:10"
+  },
+  "comparison": {
+    "state": "above",
+    "actual_seconds": 310,
+    "deviation_seconds": 160
+  },
+  "calibration": {
+    "schema": "wellmanifest.conversation/calibration/v1alpha1",
+    "cohort": "review",
+    "from": "started",
+    "to": "finished",
+    "at": "2026-12-25T02:00:00Z",
+    "state": "usable",
+    "measured": 10,
+    "counts": {
+      "inside": 8,
+      "below": 0,
+      "above": 2,
+      "open": 0,
+      "late": 0,
+      "unproven": 0,
+      "not_completed": 0,
+      "unmeasured": 0,
+      "no_estimate": 0
+    },
+    "middle_deviation_seconds": 30
+  }
+}

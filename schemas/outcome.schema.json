@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wellmanifest/conversation-protocol/main/schemas/outcome.schema.json",
+  "title": "Observed outcome of a forecast",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "forecast",
+    "recorded_at",
+    "result",
+    "points",
+    "evidence"
+  ],
+  "properties": {
+    "schema": {
+      "const": "wellmanifest.conversation/outcome/v1alpha1"
+    },
+    "forecast": {
+      "$ref": "#/$defs/digest"
+    },
+    "recorded_at": {
+      "$ref": "#/$defs/time"
+    },
+    "result": {
+      "enum": [
+        "completed",
+        "failed",
+        "abandoned"
+      ]
+    },
+    "points": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted",
+        "started",
+        "finished",
+        "delivered"
+      ],
+      "properties": {
+        "accepted": {
+          "$ref": "#/$defs/point"
+        },
+        "started": {
+          "$ref": "#/$defs/point"
+        },
+        "finished": {
+          "$ref": "#/$defs/point"
+        },
+        "delivered": {
+          "$ref": "#/$defs/point"
+        }
+      }
+    },
+    "evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/uri"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "uri": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9+.-]*:[!#-;=?-Z_a-z~]{1,300}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "point": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
