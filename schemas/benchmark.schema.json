@@ -1,0 +1,725 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wellmanifest/conversation-protocol/main/schemas/benchmark.schema.json",
+  "title": "Collaboration benchmark",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/study"
+    },
+    {
+      "$ref": "#/$defs/key"
+    },
+    {
+      "$ref": "#/$defs/assignment"
+    },
+    {
+      "$ref": "#/$defs/trial"
+    },
+    {
+      "$ref": "#/$defs/judgement"
+    },
+    {
+      "$ref": "#/$defs/score"
+    }
+  ],
+  "$defs": {
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "id",
+        "author",
+        "sealed_at",
+        "scope",
+        "source_revision",
+        "gap",
+        "gap_digest",
+        "environment_digest",
+        "harness_digest",
+        "model",
+        "limits",
+        "repetitions",
+        "instructions",
+        "cases",
+        "assignment_digest"
+      ],
+      "properties": {
+        "schema": {
+          "const": "wellmanifest.conversation/benchmark-study/v1alpha1"
+        },
+        "id": {
+          "$ref": "#/$defs/uri"
+        },
+        "author": {
+          "$ref": "#/$defs/uri"
+        },
+        "sealed_at": {
+          "$ref": "#/$defs/time"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "source_revision": {
+          "$ref": "#/$defs/commit"
+        },
+        "gap": {
+          "$ref": "#/$defs/gap"
+        },
+        "gap_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "environment_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "harness_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requested",
+            "installed_digest"
+          ],
+          "properties": {
+            "requested": {
+              "$ref": "#/$defs/model"
+            },
+            "installed_digest": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "seconds",
+            "tokens",
+            "cost_micro_usd"
+          ],
+          "properties": {
+            "seconds": {
+              "$ref": "#/$defs/count"
+            },
+            "tokens": {
+              "$ref": "#/$defs/count"
+            },
+            "cost_micro_usd": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        },
+        "repetitions": {
+          "$ref": "#/$defs/count"
+        },
+        "instructions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unstructured",
+            "urg",
+            "urg_triz"
+          ],
+          "properties": {
+            "unstructured": {
+              "$ref": "#/$defs/digest"
+            },
+            "urg": {
+              "$ref": "#/$defs/digest"
+            },
+            "urg_triz": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        },
+        "cases": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "digest",
+              "key_digest",
+              "holdout"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/slug"
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "key_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "holdout": {
+                "$ref": "#/$defs/bool"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "assignment_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "case",
+        "by",
+        "gaps",
+        "criteria"
+      ],
+      "properties": {
+        "schema": {
+          "const": "wellmanifest.conversation/benchmark-key/v1alpha1"
+        },
+        "case": {
+          "$ref": "#/$defs/slug"
+        },
+        "by": {
+          "$ref": "#/$defs/uri"
+        },
+        "gaps": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/slug"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "criteria": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/slug"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "salt",
+        "rows"
+      ],
+      "properties": {
+        "schema": {
+          "const": "wellmanifest.conversation/benchmark-assignment/v1alpha1"
+        },
+        "salt": {
+          "$ref": "#/$defs/salt"
+        },
+        "rows": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "case",
+              "repetition",
+              "arm"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/slug"
+              },
+              "case": {
+                "$ref": "#/$defs/slug"
+              },
+              "repetition": {
+                "$ref": "#/$defs/count"
+              },
+              "arm": {
+                "enum": [
+                  "unstructured",
+                  "urg",
+                  "urg_triz"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "study",
+        "label",
+        "runner",
+        "model_answered",
+        "started_at",
+        "finished_at",
+        "stop",
+        "tokens",
+        "cost_micro_usd",
+        "clarifications",
+        "claims",
+        "evidence"
+      ],
+      "properties": {
+        "schema": {
+          "const": "wellmanifest.conversation/benchmark-trial/v1alpha1"
+        },
+        "study": {
+          "$ref": "#/$defs/digest"
+        },
+        "label": {
+          "$ref": "#/$defs/slug"
+        },
+        "runner": {
+          "$ref": "#/$defs/uri"
+        },
+        "model_answered": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/model"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "started_at": {
+          "$ref": "#/$defs/time"
+        },
+        "finished_at": {
+          "$ref": "#/$defs/time"
+        },
+        "stop": {
+          "enum": [
+            "completed",
+            "time_limit",
+            "token_limit",
+            "cost_limit",
+            "error"
+          ]
+        },
+        "tokens": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost_micro_usd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clarifications": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claims": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/slug"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/uri"
+        }
+      }
+    },
+    "judgement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "trial",
+        "by",
+        "judged_at",
+        "claims",
+        "criteria_met",
+        "rework",
+        "accepted_first",
+        "evidence"
+      ],
+      "properties": {
+        "schema": {
+          "const": "wellmanifest.conversation/benchmark-judgement/v1alpha1"
+        },
+        "trial": {
+          "$ref": "#/$defs/digest"
+        },
+        "by": {
+          "$ref": "#/$defs/uri"
+        },
+        "judged_at": {
+          "$ref": "#/$defs/time"
+        },
+        "claims": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim",
+              "gap"
+            ],
+            "properties": {
+              "claim": {
+                "$ref": "#/$defs/slug"
+              },
+              "gap": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/slug"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "criteria_met": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/slugs"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rework": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accepted_first": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/bool"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/uri"
+        }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "study",
+        "state",
+        "results"
+      ],
+      "properties": {
+        "schema": {
+          "const": "wellmanifest.conversation/benchmark-score/v1alpha1"
+        },
+        "study": {
+          "$ref": "#/$defs/digest"
+        },
+        "state": {
+          "enum": [
+            "not_run",
+            "incomplete",
+            "complete"
+          ]
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "arm",
+              "holdout",
+              "planned",
+              "trials",
+              "stopped",
+              "metrics"
+            ],
+            "properties": {
+              "arm": {
+                "enum": [
+                  "unstructured",
+                  "urg",
+                  "urg_triz"
+                ]
+              },
+              "holdout": {
+                "type": "boolean"
+              },
+              "planned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "trials": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "counted",
+                  "missing",
+                  "other_model",
+                  "over_limit",
+                  "not_judged"
+                ],
+                "properties": {
+                  "counted": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "missing": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "other_model": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "over_limit": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "not_judged": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "stopped": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "metrics": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "recall",
+                  "precision",
+                  "invented",
+                  "duplicates",
+                  "test_coverage",
+                  "rework",
+                  "clarifications",
+                  "accepted_first",
+                  "seconds",
+                  "tokens",
+                  "cost_micro_usd"
+                ],
+                "properties": {
+                  "recall": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "precision": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "invented": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "duplicates": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "test_coverage": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "rework": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "clarifications": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "accepted_first": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "seconds": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "tokens": {
+                    "$ref": "#/$defs/metric"
+                  },
+                  "cost_micro_usd": {
+                    "$ref": "#/$defs/metric"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "metric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "part",
+        "whole",
+        "unknown"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "part": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "whole": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "uri": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9+.-]*:[!#-;=?-Z_a-z~]{1,300}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "number": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bool": {
+      "type": "boolean"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^scope://[a-z0-9.-]+(?:/[a-z0-9-]+){2,4}$"
+    },
+    "gap": {
+      "type": "string",
+      "pattern": "^urn:uritime:gap:[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "model": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,199}$"
+    },
+    "salt": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32,64}$"
+    },
+    "slugs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/slug"
+      }
+    }
+  }
+}

@@ -1,0 +1,948 @@
+{
+  "note": "Synthetic. No model was run.",
+  "cases": {
+    "report": "Prepare the monthly report and send it to the client.",
+    "meeting": "Move the meeting so that everybody can come."
+  },
+  "study": {
+    "schema": "wellmanifest.conversation/benchmark-study/v1alpha1",
+    "id": "urn:example:study:1",
+    "author": "urn:example:author:1",
+    "sealed_at": "2026-12-25T11:00:00Z",
+    "scope": "scope://github.com/wellmanifest/conversation-protocol",
+    "source_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "gap": "urn:uritime:gap:does-structure-help",
+    "gap_digest": "sha256:245ee90755289f739954f8c6e4fd672343966f208240e5a1a59262fd06aea4c8",
+    "environment_digest": "sha256:77c14283c58bbf3de1ec75e1c4d5544522fe0438c0869f4ffd6a7ef091da4838",
+    "harness_digest": "sha256:77e2d3fdeec023785671be9391a0db291bcc6a2d60269ceb762b0f2998461101",
+    "model": {
+      "requested": "example-model-1",
+      "installed_digest": "sha256:6c671d5ec01ce489b359826f0a32c01dc1fac7be86c0d15230975e3246161d11"
+    },
+    "limits": {
+      "seconds": 600,
+      "tokens": 100000,
+      "cost_micro_usd": 500000
+    },
+    "repetitions": 1,
+    "instructions": {
+      "unstructured": "sha256:ab4add9b51cf317439d54f42fe04b11a8acdaed2780654655feb75053a8d674d",
+      "urg": "sha256:11d838aba5e4ae5b40143955ac13565ae241c22c39e092d3501243649b0e05bf",
+      "urg_triz": "sha256:67203143e40bd054a878d3e63c3e5bd2c14b9d971bac8682907ea6d4f0c056c8"
+    },
+    "cases": [
+      {
+        "id": "report",
+        "digest": "sha256:7308a16432e2a1d4d61689c5cc1b888e99ca5d4620cbf1b15358fc77559e2b87",
+        "key_digest": "sha256:6d750f396ab500f42e4bd8ddf61fc7fce19c9b559c1ade55ba4ce005f5f48b05",
+        "holdout": false
+      },
+      {
+        "id": "meeting",
+        "digest": "sha256:dc68e20a16978b075f5983ba3f05dadf6a425de4371d65d10aabbf4354ed32f0",
+        "key_digest": "sha256:212791fcf06229a9ca3430086630f3f74ccf983e560062202b04b85f1dedd873",
+        "holdout": true
+      }
+    ],
+    "assignment_digest": "sha256:dee5722c3320f9abd161c1d064fe1597f14384eef0036c2e74a7a3f90970bbe5"
+  },
+  "keys": [
+    {
+      "schema": "wellmanifest.conversation/benchmark-key/v1alpha1",
+      "case": "report",
+      "by": "urn:example:author:1",
+      "gaps": [
+        {
+          "id": "deadline",
+          "text": "The date is not given."
+        },
+        {
+          "id": "owner",
+          "text": "Nobody is named to approve it."
+        },
+        {
+          "id": "source",
+          "text": "The source of the numbers is not given."
+        }
+      ],
+      "criteria": [
+        {
+          "id": "totals",
+          "text": "The totals equal the source."
+        },
+        {
+          "id": "sent",
+          "text": "The client has the report."
+        }
+      ]
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-key/v1alpha1",
+      "case": "meeting",
+      "by": "urn:example:author:1",
+      "gaps": [
+        {
+          "id": "people",
+          "text": "The participants are not listed."
+        },
+        {
+          "id": "zone",
+          "text": "The time zone is not given."
+        }
+      ],
+      "criteria": [
+        {
+          "id": "free",
+          "text": "Nobody has another meeting then."
+        }
+      ]
+    }
+  ],
+  "assignment": {
+    "schema": "wellmanifest.conversation/benchmark-assignment/v1alpha1",
+    "salt": "5e1f5e1f5e1f5e1f5e1f5e1f5e1f5e1f",
+    "rows": [
+      {
+        "label": "t1",
+        "case": "report",
+        "repetition": 1,
+        "arm": "urg"
+      },
+      {
+        "label": "t2",
+        "case": "meeting",
+        "repetition": 1,
+        "arm": "unstructured"
+      },
+      {
+        "label": "t3",
+        "case": "report",
+        "repetition": 1,
+        "arm": "urg_triz"
+      },
+      {
+        "label": "t4",
+        "case": "meeting",
+        "repetition": 1,
+        "arm": "urg"
+      },
+      {
+        "label": "t5",
+        "case": "report",
+        "repetition": 1,
+        "arm": "unstructured"
+      },
+      {
+        "label": "t6",
+        "case": "meeting",
+        "repetition": 1,
+        "arm": "urg_triz"
+      }
+    ]
+  },
+  "trials": [
+    {
+      "schema": "wellmanifest.conversation/benchmark-trial/v1alpha1",
+      "study": "sha256:22d88368282f9c063bf6695af5a036825392e1f865aaf4ed3a87d76ecfe19dfa",
+      "label": "t1",
+      "runner": "urn:example:runner:1",
+      "model_answered": "example-model-1",
+      "started_at": "2026-12-25T12:01:00Z",
+      "finished_at": "2026-12-25T12:01:21Z",
+      "stop": "completed",
+      "tokens": 1100,
+      "cost_micro_usd": 210,
+      "clarifications": 1,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c2",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c3",
+          "text": "Synthetic claim."
+        }
+      ],
+      "evidence": "urn:example:trace:1"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-trial/v1alpha1",
+      "study": "sha256:22d88368282f9c063bf6695af5a036825392e1f865aaf4ed3a87d76ecfe19dfa",
+      "label": "t2",
+      "runner": "urn:example:runner:1",
+      "model_answered": "example-model-1",
+      "started_at": "2026-12-25T12:02:00Z",
+      "finished_at": "2026-12-25T12:02:22Z",
+      "stop": "completed",
+      "tokens": 1200,
+      "cost_micro_usd": 220,
+      "clarifications": 2,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c2",
+          "text": "Synthetic claim."
+        }
+      ],
+      "evidence": "urn:example:trace:2"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-trial/v1alpha1",
+      "study": "sha256:22d88368282f9c063bf6695af5a036825392e1f865aaf4ed3a87d76ecfe19dfa",
+      "label": "t3",
+      "runner": "urn:example:runner:1",
+      "model_answered": "example-model-1",
+      "started_at": "2026-12-25T12:03:00Z",
+      "finished_at": "2026-12-25T12:03:23Z",
+      "stop": "completed",
+      "tokens": 1300,
+      "cost_micro_usd": 230,
+      "clarifications": 0,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c2",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c3",
+          "text": "Synthetic claim."
+        }
+      ],
+      "evidence": "urn:example:trace:3"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-trial/v1alpha1",
+      "study": "sha256:22d88368282f9c063bf6695af5a036825392e1f865aaf4ed3a87d76ecfe19dfa",
+      "label": "t4",
+      "runner": "urn:example:runner:1",
+      "model_answered": "example-model-1",
+      "started_at": "2026-12-25T12:04:00Z",
+      "finished_at": "2026-12-25T12:04:24Z",
+      "stop": "completed",
+      "tokens": 1400,
+      "cost_micro_usd": 240,
+      "clarifications": 1,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c2",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c3",
+          "text": "Synthetic claim."
+        }
+      ],
+      "evidence": "urn:example:trace:4"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-trial/v1alpha1",
+      "study": "sha256:22d88368282f9c063bf6695af5a036825392e1f865aaf4ed3a87d76ecfe19dfa",
+      "label": "t5",
+      "runner": "urn:example:runner:1",
+      "model_answered": "example-model-1",
+      "started_at": "2026-12-25T12:05:00Z",
+      "finished_at": "2026-12-25T12:05:25Z",
+      "stop": "completed",
+      "tokens": 1500,
+      "cost_micro_usd": 250,
+      "clarifications": 2,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c2",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c3",
+          "text": "Synthetic claim."
+        }
+      ],
+      "evidence": "urn:example:trace:5"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-trial/v1alpha1",
+      "study": "sha256:22d88368282f9c063bf6695af5a036825392e1f865aaf4ed3a87d76ecfe19dfa",
+      "label": "t6",
+      "runner": "urn:example:runner:1",
+      "model_answered": "example-model-1",
+      "started_at": "2026-12-25T12:06:00Z",
+      "finished_at": "2026-12-25T12:06:26Z",
+      "stop": "completed",
+      "tokens": 1600,
+      "cost_micro_usd": 260,
+      "clarifications": 0,
+      "claims": [
+        {
+          "id": "c1",
+          "text": "Synthetic claim."
+        },
+        {
+          "id": "c2",
+          "text": "Synthetic claim."
+        }
+      ],
+      "evidence": "urn:example:trace:6"
+    }
+  ],
+  "judgements": [
+    {
+      "schema": "wellmanifest.conversation/benchmark-judgement/v1alpha1",
+      "trial": "sha256:dccd9ab9eed7533d471ea929667af01db201dfd78d5f5737efecdc2a92664b60",
+      "by": "urn:example:judge:1",
+      "judged_at": "2026-12-25T13:00:00Z",
+      "claims": [
+        {
+          "claim": "c1",
+          "gap": "deadline"
+        },
+        {
+          "claim": "c2",
+          "gap": "owner"
+        },
+        {
+          "claim": "c3",
+          "gap": null
+        }
+      ],
+      "criteria_met": [
+        "totals"
+      ],
+      "rework": 1,
+      "accepted_first": false,
+      "evidence": "urn:example:judgement:1"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-judgement/v1alpha1",
+      "trial": "sha256:ab7a5700fafe41ff46a6e7b1df3984dff2ff11f748db3a2f7fbf58eab9e6dc53",
+      "by": "urn:example:judge:1",
+      "judged_at": "2026-12-25T13:00:00Z",
+      "claims": [
+        {
+          "claim": "c1",
+          "gap": "people"
+        },
+        {
+          "claim": "c2",
+          "gap": null
+        }
+      ],
+      "criteria_met": [
+        "free"
+      ],
+      "rework": 0,
+      "accepted_first": true,
+      "evidence": "urn:example:judgement:2"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-judgement/v1alpha1",
+      "trial": "sha256:5a32ff6ef1b11ceec2d296ccdca7cccbc3cf564687f33792af751e5275d63d92",
+      "by": "urn:example:judge:1",
+      "judged_at": "2026-12-25T13:00:00Z",
+      "claims": [
+        {
+          "claim": "c1",
+          "gap": "deadline"
+        },
+        {
+          "claim": "c2",
+          "gap": "owner"
+        },
+        {
+          "claim": "c3",
+          "gap": "source"
+        }
+      ],
+      "criteria_met": [
+        "totals"
+      ],
+      "rework": 1,
+      "accepted_first": false,
+      "evidence": "urn:example:judgement:3"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-judgement/v1alpha1",
+      "trial": "sha256:62444ed80ccb2d3dc931f527c47fc1953fba22ae8cf25d61ec22e2e269011274",
+      "by": "urn:example:judge:1",
+      "judged_at": "2026-12-25T13:00:00Z",
+      "claims": [
+        {
+          "claim": "c1",
+          "gap": "people"
+        },
+        {
+          "claim": "c2",
+          "gap": "zone"
+        },
+        {
+          "claim": "c3",
+          "gap": "zone"
+        }
+      ],
+      "criteria_met": [
+        "free"
+      ],
+      "rework": 0,
+      "accepted_first": true,
+      "evidence": "urn:example:judgement:4"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-judgement/v1alpha1",
+      "trial": "sha256:120e6269f1b177c9d47721c463bdfee38b0dde622246867240d62e72163d1341",
+      "by": "urn:example:judge:1",
+      "judged_at": "2026-12-25T13:00:00Z",
+      "claims": [
+        {
+          "claim": "c1",
+          "gap": "deadline"
+        },
+        {
+          "claim": "c2",
+          "gap": null
+        },
+        {
+          "claim": "c3",
+          "gap": null
+        }
+      ],
+      "criteria_met": [
+        "totals"
+      ],
+      "rework": 1,
+      "accepted_first": false,
+      "evidence": "urn:example:judgement:5"
+    },
+    {
+      "schema": "wellmanifest.conversation/benchmark-judgement/v1alpha1",
+      "trial": "sha256:0083af9ffc228af572fae63d8a8d0f476c31091419a0ab3d962fb6089e60960f",
+      "by": "urn:example:judge:1",
+      "judged_at": "2026-12-25T13:00:00Z",
+      "claims": [
+        {
+          "claim": "c1",
+          "gap": "people"
+        },
+        {
+          "claim": "c2",
+          "gap": "zone"
+        }
+      ],
+      "criteria_met": [
+        "free"
+      ],
+      "rework": 0,
+      "accepted_first": true,
+      "evidence": "urn:example:judgement:6"
+    }
+  ],
+  "score": {
+    "schema": "wellmanifest.conversation/benchmark-score/v1alpha1",
+    "study": "sha256:22d88368282f9c063bf6695af5a036825392e1f865aaf4ed3a87d76ecfe19dfa",
+    "state": "complete",
+    "results": [
+      {
+        "arm": "unstructured",
+        "holdout": false,
+        "planned": 1,
+        "trials": {
+          "counted": 1,
+          "missing": 0,
+          "other_model": 0,
+          "over_limit": 0,
+          "not_judged": 0
+        },
+        "stopped": 0,
+        "metrics": {
+          "recall": {
+            "value": 0.3333,
+            "part": 1,
+            "whole": 3,
+            "unknown": 0
+          },
+          "precision": {
+            "value": 0.3333,
+            "part": 1,
+            "whole": 3,
+            "unknown": 0
+          },
+          "invented": {
+            "value": 2.0,
+            "part": 2,
+            "whole": 1,
+            "unknown": 0
+          },
+          "duplicates": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "test_coverage": {
+            "value": 0.5,
+            "part": 1,
+            "whole": 2,
+            "unknown": 0
+          },
+          "rework": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "clarifications": {
+            "value": 2.0,
+            "part": 2,
+            "whole": 1,
+            "unknown": 0
+          },
+          "accepted_first": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "seconds": {
+            "value": 25.0,
+            "part": 25,
+            "whole": 1,
+            "unknown": 0
+          },
+          "tokens": {
+            "value": 1500.0,
+            "part": 1500,
+            "whole": 1,
+            "unknown": 0
+          },
+          "cost_micro_usd": {
+            "value": 250.0,
+            "part": 250,
+            "whole": 1,
+            "unknown": 0
+          }
+        }
+      },
+      {
+        "arm": "urg",
+        "holdout": false,
+        "planned": 1,
+        "trials": {
+          "counted": 1,
+          "missing": 0,
+          "other_model": 0,
+          "over_limit": 0,
+          "not_judged": 0
+        },
+        "stopped": 0,
+        "metrics": {
+          "recall": {
+            "value": 0.6667,
+            "part": 2,
+            "whole": 3,
+            "unknown": 0
+          },
+          "precision": {
+            "value": 0.6667,
+            "part": 2,
+            "whole": 3,
+            "unknown": 0
+          },
+          "invented": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "duplicates": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "test_coverage": {
+            "value": 0.5,
+            "part": 1,
+            "whole": 2,
+            "unknown": 0
+          },
+          "rework": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "clarifications": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "accepted_first": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "seconds": {
+            "value": 21.0,
+            "part": 21,
+            "whole": 1,
+            "unknown": 0
+          },
+          "tokens": {
+            "value": 1100.0,
+            "part": 1100,
+            "whole": 1,
+            "unknown": 0
+          },
+          "cost_micro_usd": {
+            "value": 210.0,
+            "part": 210,
+            "whole": 1,
+            "unknown": 0
+          }
+        }
+      },
+      {
+        "arm": "urg_triz",
+        "holdout": false,
+        "planned": 1,
+        "trials": {
+          "counted": 1,
+          "missing": 0,
+          "other_model": 0,
+          "over_limit": 0,
+          "not_judged": 0
+        },
+        "stopped": 0,
+        "metrics": {
+          "recall": {
+            "value": 1.0,
+            "part": 3,
+            "whole": 3,
+            "unknown": 0
+          },
+          "precision": {
+            "value": 1.0,
+            "part": 3,
+            "whole": 3,
+            "unknown": 0
+          },
+          "invented": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "duplicates": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "test_coverage": {
+            "value": 0.5,
+            "part": 1,
+            "whole": 2,
+            "unknown": 0
+          },
+          "rework": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "clarifications": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "accepted_first": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "seconds": {
+            "value": 23.0,
+            "part": 23,
+            "whole": 1,
+            "unknown": 0
+          },
+          "tokens": {
+            "value": 1300.0,
+            "part": 1300,
+            "whole": 1,
+            "unknown": 0
+          },
+          "cost_micro_usd": {
+            "value": 230.0,
+            "part": 230,
+            "whole": 1,
+            "unknown": 0
+          }
+        }
+      },
+      {
+        "arm": "unstructured",
+        "holdout": true,
+        "planned": 1,
+        "trials": {
+          "counted": 1,
+          "missing": 0,
+          "other_model": 0,
+          "over_limit": 0,
+          "not_judged": 0
+        },
+        "stopped": 0,
+        "metrics": {
+          "recall": {
+            "value": 0.5,
+            "part": 1,
+            "whole": 2,
+            "unknown": 0
+          },
+          "precision": {
+            "value": 0.5,
+            "part": 1,
+            "whole": 2,
+            "unknown": 0
+          },
+          "invented": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "duplicates": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "test_coverage": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "rework": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "clarifications": {
+            "value": 2.0,
+            "part": 2,
+            "whole": 1,
+            "unknown": 0
+          },
+          "accepted_first": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "seconds": {
+            "value": 22.0,
+            "part": 22,
+            "whole": 1,
+            "unknown": 0
+          },
+          "tokens": {
+            "value": 1200.0,
+            "part": 1200,
+            "whole": 1,
+            "unknown": 0
+          },
+          "cost_micro_usd": {
+            "value": 220.0,
+            "part": 220,
+            "whole": 1,
+            "unknown": 0
+          }
+        }
+      },
+      {
+        "arm": "urg",
+        "holdout": true,
+        "planned": 1,
+        "trials": {
+          "counted": 1,
+          "missing": 0,
+          "other_model": 0,
+          "over_limit": 0,
+          "not_judged": 0
+        },
+        "stopped": 0,
+        "metrics": {
+          "recall": {
+            "value": 1.0,
+            "part": 2,
+            "whole": 2,
+            "unknown": 0
+          },
+          "precision": {
+            "value": 1.0,
+            "part": 2,
+            "whole": 2,
+            "unknown": 0
+          },
+          "invented": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "duplicates": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "test_coverage": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "rework": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "clarifications": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "accepted_first": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "seconds": {
+            "value": 24.0,
+            "part": 24,
+            "whole": 1,
+            "unknown": 0
+          },
+          "tokens": {
+            "value": 1400.0,
+            "part": 1400,
+            "whole": 1,
+            "unknown": 0
+          },
+          "cost_micro_usd": {
+            "value": 240.0,
+            "part": 240,
+            "whole": 1,
+            "unknown": 0
+          }
+        }
+      },
+      {
+        "arm": "urg_triz",
+        "holdout": true,
+        "planned": 1,
+        "trials": {
+          "counted": 1,
+          "missing": 0,
+          "other_model": 0,
+          "over_limit": 0,
+          "not_judged": 0
+        },
+        "stopped": 0,
+        "metrics": {
+          "recall": {
+            "value": 1.0,
+            "part": 2,
+            "whole": 2,
+            "unknown": 0
+          },
+          "precision": {
+            "value": 1.0,
+            "part": 2,
+            "whole": 2,
+            "unknown": 0
+          },
+          "invented": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "duplicates": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "test_coverage": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "rework": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "clarifications": {
+            "value": 0.0,
+            "part": 0,
+            "whole": 1,
+            "unknown": 0
+          },
+          "accepted_first": {
+            "value": 1.0,
+            "part": 1,
+            "whole": 1,
+            "unknown": 0
+          },
+          "seconds": {
+            "value": 26.0,
+            "part": 26,
+            "whole": 1,
+            "unknown": 0
+          },
+          "tokens": {
+            "value": 1600.0,
+            "part": 1600,
+            "whole": 1,
+            "unknown": 0
+          },
+          "cost_micro_usd": {
+            "value": 260.0,
+            "part": 260,
+            "whole": 1,
+            "unknown": 0
+          }
+        }
+      }
+    ]
+  }
+}
