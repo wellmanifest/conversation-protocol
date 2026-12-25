@@ -1,0 +1,237 @@
+{
+  "events": [
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:1",
+      "conversation": "urn:example:group",
+      "seq": 1,
+      "at": "2026-12-25T10:01:00Z",
+      "actor": "urn:example:ola",
+      "type": "conversation.opened",
+      "data": {
+        "owner": "urn:example:ola",
+        "participants": [
+          "urn:example:ola",
+          "urn:example:jan",
+          "urn:example:ewa"
+        ]
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:2",
+      "conversation": "urn:example:group",
+      "seq": 2,
+      "at": "2026-12-25T10:02:00Z",
+      "actor": "urn:example:jan",
+      "type": "topic.proposed",
+      "data": {
+        "topic": "meeting",
+        "text": "Record the meeting"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:3",
+      "conversation": "urn:example:group",
+      "seq": 3,
+      "at": "2026-12-25T10:03:00Z",
+      "actor": "urn:example:ola",
+      "type": "topic.promoted",
+      "data": {
+        "topic": "meeting"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:4",
+      "conversation": "urn:example:group",
+      "seq": 4,
+      "at": "2026-12-25T10:04:00Z",
+      "actor": "urn:example:ola",
+      "type": "consent.requested",
+      "data": {
+        "request": "date",
+        "topic": "meeting",
+        "revision": 1,
+        "action": "Move the meeting to Friday",
+        "personal": false,
+        "from": [
+          "urn:example:jan",
+          "urn:example:ewa"
+        ]
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:5",
+      "conversation": "urn:example:group",
+      "seq": 5,
+      "at": "2026-12-25T10:05:00Z",
+      "actor": "urn:example:ola",
+      "type": "consent.requested",
+      "data": {
+        "request": "voice",
+        "topic": "meeting",
+        "revision": 1,
+        "action": "Record the voices",
+        "personal": true,
+        "from": [
+          "urn:example:jan",
+          "urn:example:ewa"
+        ]
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:6",
+      "conversation": "urn:example:group",
+      "seq": 6,
+      "at": "2026-12-25T10:06:00Z",
+      "actor": "urn:example:jan",
+      "type": "consent.answered",
+      "data": {
+        "request": "date",
+        "answer": "granted"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:7",
+      "conversation": "urn:example:group",
+      "seq": 7,
+      "at": "2026-12-25T10:07:00Z",
+      "actor": "urn:example:ewa",
+      "type": "consent.answered",
+      "data": {
+        "request": "date",
+        "answer": "refused"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:8",
+      "conversation": "urn:example:group",
+      "seq": 8,
+      "at": "2026-12-25T10:08:00Z",
+      "actor": "urn:example:jan",
+      "type": "consent.decided",
+      "data": {
+        "request": "date",
+        "answer": "granted"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:9",
+      "conversation": "urn:example:group",
+      "seq": 9,
+      "at": "2026-12-25T10:09:00Z",
+      "actor": "urn:example:ola",
+      "type": "consent.decided",
+      "data": {
+        "request": "date",
+        "answer": "granted"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:10",
+      "conversation": "urn:example:group",
+      "seq": 10,
+      "at": "2026-12-25T10:10:00Z",
+      "actor": "urn:example:ewa",
+      "type": "consent.answered",
+      "data": {
+        "request": "voice",
+        "answer": "refused"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:group:11",
+      "conversation": "urn:example:group",
+      "seq": 11,
+      "at": "2026-12-25T10:11:00Z",
+      "actor": "urn:example:ola",
+      "type": "consent.decided",
+      "data": {
+        "request": "voice",
+        "answer": "granted"
+      }
+    }
+  ],
+  "view": {
+    "schema": "wellmanifest.conversation/view/v1alpha1",
+    "conversation": "urn:example:group",
+    "seq": 11,
+    "owner": "urn:example:ola",
+    "participants": [
+      "urn:example:ewa",
+      "urn:example:jan",
+      "urn:example:ola"
+    ],
+    "topics": [
+      {
+        "topic": "meeting",
+        "text": "Record the meeting",
+        "revision": 1,
+        "queue": "active",
+        "proposed_by": "urn:example:jan",
+        "evidence": null
+      }
+    ],
+    "consents": [
+      {
+        "request": "date",
+        "topic": "meeting",
+        "revision": 1,
+        "action": "Move the meeting to Friday",
+        "personal": false,
+        "from": [
+          "urn:example:ewa",
+          "urn:example:jan"
+        ],
+        "decision": "granted",
+        "granted_by": [
+          "urn:example:jan"
+        ],
+        "refused_by": [
+          "urn:example:ewa"
+        ],
+        "missing": [],
+        "state": "granted"
+      },
+      {
+        "request": "voice",
+        "topic": "meeting",
+        "revision": 1,
+        "action": "Record the voices",
+        "personal": true,
+        "from": [
+          "urn:example:ewa",
+          "urn:example:jan"
+        ],
+        "decision": null,
+        "granted_by": [],
+        "refused_by": [
+          "urn:example:ewa"
+        ],
+        "missing": [
+          "urn:example:jan"
+        ],
+        "state": "refused"
+      }
+    ],
+    "ignored": [
+      {
+        "id": "urn:example:group:8",
+        "reason": "owner_only"
+      },
+      {
+        "id": "urn:example:group:11",
+        "reason": "no_conflict"
+      }
+    ]
+  }
+}

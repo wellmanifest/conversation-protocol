@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Conversation event log with topic queues and consent (cp-01)",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-002/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/README.md",
+    "docs/SPEC.md",
+    "examples/**",
+    "schemas/event.schema.json",
+    "standard/reference.py",
+    "tests/test_reference.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8056fdfff92416c1518172bc1f2be46f4bca753b",
+    "targetBranch": "main",
+    "outcome": "Two or more participants can work asynchronously on topics, corrections and consent, and everyone rebuilds the same state from the event log.",
+    "nonGoals": [
+      "Moderation roles (cp-04), forecasts (cp-03) and benchmarks (cp-02).",
+      "Transport, storage and authentication of participants."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Append-only events and a pure projection. New ideas wait in a separate queue, corrections and consent are bound to a topic revision, and events without effect stay visible with a reason.",
+      "components": [
+        {
+          "name": "contract",
+          "paths": [
+            "docs/**",
+            "schemas/**",
+            "standard/**",
+            "examples/**",
+            "tests/**"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m unittest discover -s tests",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Tests cover a pair and a group, the next queue, stale corrections, missing consent and conflicts settled by the owner."
+      }
+    ]
+  }
+}

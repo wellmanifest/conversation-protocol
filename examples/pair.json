@@ -1,0 +1,158 @@
+{
+  "events": [
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:pair:1",
+      "conversation": "urn:example:pair",
+      "seq": 1,
+      "at": "2026-12-25T10:01:00Z",
+      "actor": "urn:example:ola",
+      "type": "conversation.opened",
+      "data": {
+        "owner": "urn:example:ola",
+        "participants": [
+          "urn:example:ola",
+          "urn:example:jan"
+        ]
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:pair:2",
+      "conversation": "urn:example:pair",
+      "seq": 2,
+      "at": "2026-12-25T10:02:00Z",
+      "actor": "urn:example:ola",
+      "type": "topic.proposed",
+      "data": {
+        "topic": "report",
+        "text": "Send the monthly report"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:pair:3",
+      "conversation": "urn:example:pair",
+      "seq": 3,
+      "at": "2026-12-25T10:03:00Z",
+      "actor": "urn:example:ola",
+      "type": "topic.promoted",
+      "data": {
+        "topic": "report"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:pair:4",
+      "conversation": "urn:example:pair",
+      "seq": 4,
+      "at": "2026-12-25T10:04:00Z",
+      "actor": "urn:example:jan",
+      "type": "topic.proposed",
+      "data": {
+        "topic": "charts",
+        "text": "Add charts to the report"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:pair:5",
+      "conversation": "urn:example:pair",
+      "seq": 5,
+      "at": "2026-12-25T10:05:00Z",
+      "actor": "urn:example:jan",
+      "type": "topic.corrected",
+      "data": {
+        "topic": "report",
+        "text": "Send the monthly report as PDF",
+        "revision": 1
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:pair:6",
+      "conversation": "urn:example:pair",
+      "seq": 6,
+      "at": "2026-12-25T10:06:00Z",
+      "actor": "urn:example:ola",
+      "type": "topic.corrected",
+      "data": {
+        "topic": "report",
+        "text": "Send the weekly report",
+        "revision": 1
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:pair:7",
+      "conversation": "urn:example:pair",
+      "seq": 7,
+      "at": "2026-12-25T10:07:00Z",
+      "actor": "urn:example:jan",
+      "type": "consent.requested",
+      "data": {
+        "request": "send",
+        "topic": "report",
+        "revision": 2,
+        "action": "Send the report to the client",
+        "personal": false,
+        "from": [
+          "urn:example:ola"
+        ]
+      }
+    }
+  ],
+  "view": {
+    "schema": "wellmanifest.conversation/view/v1alpha1",
+    "conversation": "urn:example:pair",
+    "seq": 7,
+    "owner": "urn:example:ola",
+    "participants": [
+      "urn:example:jan",
+      "urn:example:ola"
+    ],
+    "topics": [
+      {
+        "topic": "report",
+        "text": "Send the monthly report as PDF",
+        "revision": 2,
+        "queue": "active",
+        "proposed_by": "urn:example:ola",
+        "evidence": null
+      },
+      {
+        "topic": "charts",
+        "text": "Add charts to the report",
+        "revision": 1,
+        "queue": "next",
+        "proposed_by": "urn:example:jan",
+        "evidence": null
+      }
+    ],
+    "consents": [
+      {
+        "request": "send",
+        "topic": "report",
+        "revision": 2,
+        "action": "Send the report to the client",
+        "personal": false,
+        "from": [
+          "urn:example:ola"
+        ],
+        "decision": null,
+        "granted_by": [],
+        "refused_by": [],
+        "missing": [
+          "urn:example:ola"
+        ],
+        "state": "pending"
+      }
+    ],
+    "ignored": [
+      {
+        "id": "urn:example:pair:6",
+        "reason": "stale_revision"
+      }
+    ]
+  }
+}
