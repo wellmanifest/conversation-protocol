@@ -1,0 +1,75 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-011",
+  "summary": "Adopt the documentation standard",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-011/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/docs.json",
+    "README.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "fbb22a1b2cc60454b074130dbc0628aede1356a1",
+    "targetBranch": "main",
+    "outcome": "The repository pins the documentation standard, so its checker can verify docs/.",
+    "nonGoals": [
+      "Change the documents.",
+      "Add a required check."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 5,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Pin the published revision of wellmanifest/docs and its policy digest.",
+      "components": [
+        {
+          "name": "documentation",
+          "paths": [
+            ".governance/docs.json",
+            "README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 ../docs/docs/standard/check.py --root . --standard-revision d9b7e2b8468063a8ea5b3a75e671740f7a2ee725",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "The documentation checker reports no finding."
+      }
+    ]
+  }
+}
