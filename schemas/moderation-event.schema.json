@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wellmanifest/conversation-protocol/main/schemas/moderation-event.schema.json",
+  "title": "Moderation event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "conversation",
+    "seq",
+    "at",
+    "actor",
+    "type",
+    "data"
+  ],
+  "properties": {
+    "schema": {
+      "const": "wellmanifest.conversation/moderation-event/v1alpha1"
+    },
+    "id": {
+      "$ref": "#/$defs/uri"
+    },
+    "conversation": {
+      "$ref": "#/$defs/uri"
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "actor": {
+      "$ref": "#/$defs/uri"
+    },
+    "type": {
+      "enum": [
+        "moderation.opened",
+        "member.joined",
+        "role.changed",
+        "work.assigned",
+        "work.cancelled",
+        "work.reported",
+        "work.verified",
+        "stop.raised",
+        "stop.lifted",
+        "conflict.raised",
+        "conflict.decided"
+      ]
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "moderation.opened"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "owner",
+              "members"
+            ],
+            "properties": {
+              "owner": {
+                "$ref": "#/$defs/uri"
+              },
+              "members": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "member",
+                    "kind",
+                    "role"
+                  ],
+                  "properties": {
+                    "member": {
+                      "$ref": "#/$defs/uri"
+                    },
+                    "kind": {
+                      "enum": [
+                        "person",
+                        "agent"
+                      ]
+                    },
+                    "role": {
+                      "enum": [
+                        "moderator",
+                        "worker",
+                        "verifier",
+                        "participant"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "member.joined"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "member",
+              "kind",
+              "role"
+            ],
+            "properties": {
+              "member": {
+                "$ref": "#/$defs/uri"
+              },
+              "kind": {
+                "enum": [
+                  "person",
+                  "agent"
+                ]
+              },
+              "role": {
+                "enum": [
+                  "moderator",
+                  "worker",
+                  "verifier",
+                  "participant"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "role.changed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "member",
+              "role"
+            ],
+            "properties": {
+              "member": {
+                "$ref": "#/$defs/uri"
+              },
+              "role": {
+                "enum": [
+                  "moderator",
+                  "worker",
+                  "verifier",
+                  "participant"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "work.assigned"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "work",
+              "request",
+              "to"
+            ],
+            "properties": {
+              "work": {
+                "$ref": "#/$defs/slug"
+              },
+              "request": {
+                "$ref": "#/$defs/slug"
+              },
+              "to": {
+                "$ref": "#/$defs/uri"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "work.cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "work",
+              "reason"
+            ],
+            "properties": {
+              "work": {
+                "$ref": "#/$defs/slug"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "work.reported"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "work",
+              "outcome",
+              "evidence"
+            ],
+            "properties": {
+              "work": {
+                "$ref": "#/$defs/slug"
+              },
+              "outcome": {
+                "enum": [
+                  "done",
+                  "failed",
+                  "unknown"
+                ]
+              },
+              "evidence": {
+                "$ref": "#/$defs/uri"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "work.verified"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "work",
+              "verdict",
+              "evidence"
+            ],
+            "properties": {
+              "work": {
+                "$ref": "#/$defs/slug"
+              },
+              "verdict": {
+                "enum": [
+                  "met",
+                  "not_met"
+                ]
+              },
+              "evidence": {
+                "$ref": "#/$defs/uri"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "stop.raised"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stop",
+              "work",
+              "reason"
+            ],
+            "properties": {
+              "stop": {
+                "$ref": "#/$defs/slug"
+              },
+              "work": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/slug"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "stop.lifted"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "stop",
+              "reason"
+            ],
+            "properties": {
+              "stop": {
+                "$ref": "#/$defs/slug"
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "conflict.raised"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "conflict",
+              "work",
+              "position"
+            ],
+            "properties": {
+              "conflict": {
+                "$ref": "#/$defs/slug"
+              },
+              "work": {
+                "$ref": "#/$defs/slug"
+              },
+              "position": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "conflict.decided"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "conflict",
+              "decision",
+              "reason"
+            ],
+            "properties": {
+              "conflict": {
+                "$ref": "#/$defs/slug"
+              },
+              "decision": {
+                "enum": [
+                  "continue",
+                  "cancel"
+                ]
+              },
+              "reason": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "uri": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9+.-]*:[!#-;=?-Z_a-z~]{1,300}$"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S"
+    }
+  }
+}

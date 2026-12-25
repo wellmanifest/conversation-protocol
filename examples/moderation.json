@@ -1,0 +1,348 @@
+{
+  "talk": [
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:talk:1",
+      "conversation": "urn:example:project",
+      "seq": 1,
+      "at": "2026-12-25T10:01:00Z",
+      "actor": "urn:example:person:ola",
+      "type": "conversation.opened",
+      "data": {
+        "owner": "urn:example:person:ola",
+        "participants": [
+          "urn:example:person:ola",
+          "urn:example:person:jan"
+        ]
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:talk:2",
+      "conversation": "urn:example:project",
+      "seq": 2,
+      "at": "2026-12-25T10:02:00Z",
+      "actor": "urn:example:person:jan",
+      "type": "topic.proposed",
+      "data": {
+        "topic": "report",
+        "text": "Send the monthly report to the client"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:talk:3",
+      "conversation": "urn:example:project",
+      "seq": 3,
+      "at": "2026-12-25T10:03:00Z",
+      "actor": "urn:example:person:ola",
+      "type": "topic.promoted",
+      "data": {
+        "topic": "report"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:talk:4",
+      "conversation": "urn:example:project",
+      "seq": 4,
+      "at": "2026-12-25T10:04:00Z",
+      "actor": "urn:example:person:ola",
+      "type": "consent.requested",
+      "data": {
+        "request": "send-report",
+        "topic": "report",
+        "revision": 1,
+        "action": "Send the report by e-mail",
+        "personal": false,
+        "from": [
+          "urn:example:person:ola",
+          "urn:example:person:jan"
+        ]
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:talk:5",
+      "conversation": "urn:example:project",
+      "seq": 5,
+      "at": "2026-12-25T10:05:00Z",
+      "actor": "urn:example:person:ola",
+      "type": "consent.answered",
+      "data": {
+        "request": "send-report",
+        "answer": "granted"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/event/v1alpha1",
+      "id": "urn:example:talk:6",
+      "conversation": "urn:example:project",
+      "seq": 6,
+      "at": "2026-12-25T10:06:00Z",
+      "actor": "urn:example:person:jan",
+      "type": "consent.answered",
+      "data": {
+        "request": "send-report",
+        "answer": "granted"
+      }
+    }
+  ],
+  "events": [
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:1",
+      "conversation": "urn:example:project",
+      "seq": 1,
+      "at": "2026-12-25T10:01:00Z",
+      "actor": "urn:example:person:ola",
+      "type": "moderation.opened",
+      "data": {
+        "owner": "urn:example:person:ola",
+        "members": [
+          {
+            "member": "urn:example:person:jan",
+            "kind": "person",
+            "role": "participant"
+          },
+          {
+            "member": "urn:example:agent:moderator",
+            "kind": "agent",
+            "role": "moderator"
+          },
+          {
+            "member": "urn:example:agent:worker",
+            "kind": "agent",
+            "role": "worker"
+          },
+          {
+            "member": "urn:example:agent:verifier",
+            "kind": "agent",
+            "role": "verifier"
+          }
+        ]
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:2",
+      "conversation": "urn:example:project",
+      "seq": 2,
+      "at": "2026-12-25T10:02:00Z",
+      "actor": "urn:example:agent:moderator",
+      "type": "work.assigned",
+      "data": {
+        "work": "send",
+        "request": "send-report",
+        "to": "urn:example:agent:worker"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:3",
+      "conversation": "urn:example:project",
+      "seq": 3,
+      "at": "2026-12-25T10:03:00Z",
+      "actor": "urn:example:person:jan",
+      "type": "stop.raised",
+      "data": {
+        "stop": "wrong-client",
+        "work": "send",
+        "reason": "The address may be old."
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:4",
+      "conversation": "urn:example:project",
+      "seq": 4,
+      "at": "2026-12-25T10:04:00Z",
+      "actor": "urn:example:agent:moderator",
+      "type": "stop.lifted",
+      "data": {
+        "stop": "wrong-client",
+        "reason": "The deadline is close."
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:5",
+      "conversation": "urn:example:project",
+      "seq": 5,
+      "at": "2026-12-25T10:05:00Z",
+      "actor": "urn:example:agent:verifier",
+      "type": "conflict.raised",
+      "data": {
+        "conflict": "address",
+        "work": "send",
+        "position": "The contract names another address."
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:6",
+      "conversation": "urn:example:project",
+      "seq": 6,
+      "at": "2026-12-25T10:06:00Z",
+      "actor": "urn:example:person:jan",
+      "type": "stop.lifted",
+      "data": {
+        "stop": "wrong-client",
+        "reason": "I checked the address."
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:7",
+      "conversation": "urn:example:project",
+      "seq": 7,
+      "at": "2026-12-25T10:07:00Z",
+      "actor": "urn:example:person:ola",
+      "type": "conflict.decided",
+      "data": {
+        "conflict": "address",
+        "decision": "continue",
+        "reason": "The contract is older than the message from the client."
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:8",
+      "conversation": "urn:example:project",
+      "seq": 8,
+      "at": "2026-12-25T10:08:00Z",
+      "actor": "urn:example:agent:worker",
+      "type": "work.reported",
+      "data": {
+        "work": "send",
+        "outcome": "done",
+        "evidence": "urn:example:receipt:1"
+      }
+    },
+    {
+      "schema": "wellmanifest.conversation/moderation-event/v1alpha1",
+      "id": "urn:example:room:9",
+      "conversation": "urn:example:project",
+      "seq": 9,
+      "at": "2026-12-25T10:09:00Z",
+      "actor": "urn:example:agent:verifier",
+      "type": "work.verified",
+      "data": {
+        "work": "send",
+        "verdict": "met",
+        "evidence": "urn:example:check:1"
+      }
+    }
+  ],
+  "worker": "urn:example:agent:worker",
+  "steps": [
+    {
+      "after": 1,
+      "refusal": "not_assigned"
+    },
+    {
+      "after": 2,
+      "refusal": null
+    },
+    {
+      "after": 3,
+      "refusal": "stopped"
+    },
+    {
+      "after": 4,
+      "refusal": "stopped"
+    },
+    {
+      "after": 5,
+      "refusal": "stopped"
+    },
+    {
+      "after": 6,
+      "refusal": "in_conflict"
+    },
+    {
+      "after": 7,
+      "refusal": null
+    },
+    {
+      "after": 8,
+      "refusal": "reported"
+    },
+    {
+      "after": 9,
+      "refusal": "confirmed"
+    }
+  ],
+  "view": {
+    "schema": "wellmanifest.conversation/moderation-view/v1alpha1",
+    "conversation": "urn:example:project",
+    "seq": 9,
+    "owner": "urn:example:person:ola",
+    "members": [
+      {
+        "member": "urn:example:person:ola",
+        "kind": "person",
+        "role": "owner"
+      },
+      {
+        "member": "urn:example:person:jan",
+        "kind": "person",
+        "role": "participant"
+      },
+      {
+        "member": "urn:example:agent:moderator",
+        "kind": "agent",
+        "role": "moderator"
+      },
+      {
+        "member": "urn:example:agent:worker",
+        "kind": "agent",
+        "role": "worker"
+      },
+      {
+        "member": "urn:example:agent:verifier",
+        "kind": "agent",
+        "role": "verifier"
+      }
+    ],
+    "work": [
+      {
+        "work": "send",
+        "state": "confirmed",
+        "request": "send-report",
+        "to": "urn:example:agent:worker",
+        "outcome": "done",
+        "verdict": "met",
+        "verified_by": "urn:example:agent:verifier",
+        "evidence": [
+          "urn:example:receipt:1",
+          "urn:example:check:1"
+        ]
+      }
+    ],
+    "stops": [
+      {
+        "stop": "wrong-client",
+        "work": "send",
+        "by": "urn:example:person:jan",
+        "reason": "The address may be old.",
+        "lifted_by": "urn:example:person:jan"
+      }
+    ],
+    "conflicts": [
+      {
+        "conflict": "address",
+        "work": "send",
+        "by": "urn:example:agent:verifier",
+        "position": "The contract names another address.",
+        "decision": "continue"
+      }
+    ],
+    "ignored": [
+      {
+        "id": "urn:example:room:4",
+        "reason": "person_only"
+      }
+    ]
+  }
+}
