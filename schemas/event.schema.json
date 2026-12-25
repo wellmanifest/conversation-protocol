@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wellmanifest/conversation-protocol/main/schemas/event.schema.json",
+  "title": "Conversation event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "conversation",
+    "seq",
+    "at",
+    "actor",
+    "type",
+    "data"
+  ],
+  "properties": {
+    "schema": {
+      "const": "wellmanifest.conversation/event/v1alpha1"
+    },
+    "id": {
+      "$ref": "#/$defs/uri"
+    },
+    "conversation": {
+      "$ref": "#/$defs/uri"
+    },
+    "seq": {
+      "$ref": "#/$defs/count"
+    },
+    "at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "actor": {
+      "$ref": "#/$defs/uri"
+    },
+    "type": {
+      "enum": [
+        "conversation.opened",
+        "topic.proposed",
+        "topic.promoted",
+        "topic.corrected",
+        "topic.closed",
+        "consent.requested",
+        "consent.answered",
+        "consent.decided"
+      ]
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "conversation.opened"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "participants"
+          ],
+          "properties": {
+            "owner": {
+              "$ref": "#/$defs/uri"
+            },
+            "participants": {
+              "$ref": "#/$defs/uris"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "topic.proposed"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "topic",
+            "text"
+          ],
+          "properties": {
+            "topic": {
+              "$ref": "#/$defs/slug"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "topic.promoted"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "topic"
+          ],
+          "properties": {
+            "topic": {
+              "$ref": "#/$defs/slug"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "topic.corrected"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "topic",
+            "text",
+            "revision"
+          ],
+          "properties": {
+            "topic": {
+              "$ref": "#/$defs/slug"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            },
+            "revision": {
+              "$ref": "#/$defs/count"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "topic.closed"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "topic",
+            "revision",
+            "evidence"
+          ],
+          "properties": {
+            "topic": {
+              "$ref": "#/$defs/slug"
+            },
+            "revision": {
+              "$ref": "#/$defs/count"
+            },
+            "evidence": {
+              "$ref": "#/$defs/uri"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "consent.requested"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "topic",
+            "revision",
+            "action",
+            "personal",
+            "from"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/slug"
+            },
+            "topic": {
+              "$ref": "#/$defs/slug"
+            },
+            "revision": {
+              "$ref": "#/$defs/count"
+            },
+            "action": {
+              "$ref": "#/$defs/text"
+            },
+            "personal": {
+              "$ref": "#/$defs/bool"
+            },
+            "from": {
+              "$ref": "#/$defs/uris"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "consent.answered"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "answer"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/slug"
+            },
+            "answer": {
+              "$ref": "#/$defs/answer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "consent.decided"
+        },
+        "data": {
+          "additionalProperties": false,
+          "required": [
+            "request",
+            "answer"
+          ],
+          "properties": {
+            "request": {
+              "$ref": "#/$defs/slug"
+            },
+            "answer": {
+              "$ref": "#/$defs/answer"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "uri": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9+.-]*:[!#-;=?-Z_a-z~]{1,300}$"
+    },
+    "uris": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/uri"
+      }
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000,
+      "pattern": "\\S"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "bool": {
+      "type": "boolean"
+    },
+    "answer": {
+      "enum": [
+        "granted",
+        "refused"
+      ]
+    }
+  }
+}
