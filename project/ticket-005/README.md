@@ -1,0 +1,37 @@
+# Ticket 005: Define forecasts, observed times and calibration
+
+- **ID**: ticket-005
+- **Owner**: unresolved:human
+- **Status**: IN_PROGRESS
+- **Workflow state**: EDIT
+- **Created**: 2026-12-25
+
+## Goal and scope
+
+Define a forecast written before the work, the observed time as a separate record, and the
+calibration of a comparable cohort (register task `cp-03`).
+
+## Acceptance criteria
+
+- [ ] AC-01: Synthetic fixtures pass, later data is refused, and a missing observation stays null.
+
+## Tracking boundary
+
+This directory contains the minimal reviewed intent. Optional participant prose
+and raw command logs are not required delivery output.
+
+<!-- ticket-radar:start -->
+## Ticket Radar
+
+Initial planned-scope estimate; advisory only, not execution or merge approval.
+
+| Measure | Initial assessment |
+| --- | --- |
+| Impact score | 64/100 |
+| Complexity | L |
+| Estimated effort | 79 min |
+| Planning budget | 30 min |
+| Split recommended | yes |
+
+Diagnostics: RADAR-ACCEPTANCE-MISSING, RADAR-BUDGET-EXCEEDED.
+<!-- ticket-radar:end -->

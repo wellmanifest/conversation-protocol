@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/wellmanifest/conversation-protocol/main/schemas/calibration.schema.json",
+  "title": "Calibration of one cohort",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "cohort",
+    "from",
+    "to",
+    "at",
+    "state",
+    "measured",
+    "counts",
+    "middle_deviation_seconds"
+  ],
+  "properties": {
+    "schema": {
+      "const": "wellmanifest.conversation/calibration/v1alpha1"
+    },
+    "cohort": {
+      "$ref": "#/$defs/slug"
+    },
+    "from": {
+      "enum": [
+        "accepted",
+        "issued",
+        "started"
+      ]
+    },
+    "to": {
+      "enum": [
+        "finished",
+        "delivered"
+      ]
+    },
+    "at": {
+      "$ref": "#/$defs/time"
+    },
+    "state": {
+      "enum": [
+        "usable",
+        "insufficient"
+      ]
+    },
+    "measured": {
+      "$ref": "#/$defs/count"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inside",
+        "below",
+        "above",
+        "open",
+        "late",
+        "unproven",
+        "not_completed",
+        "unmeasured",
+        "no_estimate"
+      ],
+      "properties": {
+        "inside": {
+          "$ref": "#/$defs/count"
+        },
+        "below": {
+          "$ref": "#/$defs/count"
+        },
+        "above": {
+          "$ref": "#/$defs/count"
+        },
+        "open": {
+          "$ref": "#/$defs/count"
+        },
+        "late": {
+          "$ref": "#/$defs/count"
+        },
+        "unproven": {
+          "$ref": "#/$defs/count"
+        },
+        "not_completed": {
+          "$ref": "#/$defs/count"
+        },
+        "unmeasured": {
+          "$ref": "#/$defs/count"
+        },
+        "no_estimate": {
+          "$ref": "#/$defs/count"
+        }
+      }
+    },
+    "middle_deviation_seconds": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}
