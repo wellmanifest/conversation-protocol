@@ -72,6 +72,8 @@ estimates are too short.
 - Unfinished work is not in the time distribution. If hard work is often abandoned, the
   estimates are too short; look at `not_completed` and `open`.
 - With 9 cases the share of `inside` is still rough.
-- A calibration is data. It starts no work and no reactor reads it yet.
+- A calibration is data and starts no work. The reactor has a
+  [reader](https://github.com/uritime/urireactor/blob/main/docs/CALIBRATION_READBACK.md) for one
+  pinned record. Nothing collects calibrations for it yet.
 - The JSON Schemas check the shape. The order of times, the order of `seconds` and dates in the
   calendar are checked by the reference implementation.
