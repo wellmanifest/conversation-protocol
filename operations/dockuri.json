@@ -292,8 +292,40 @@
         "properties": {
           "repo": {"type": "string"},
           "title": {"type": "string"},
-          "approved_inputs": {"type": "array", "items": {"type": "object"}},
-          "artifacts": {"type": "array", "items": {"type": "object"}},
+          "approved_inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": {"description": "Owner and repository name."},
+                "path": {"description": "Path relative to the repository root."},
+                "revision": {"description": "Pinned source revision."},
+                "sha256": {"description": "SHA-256 of the referenced bytes."},
+                "visibility": {"description": "Visibility of the source."},
+                "license": {"description": "License of this source."},
+                "source_id": {"description": "Source identifier within this repository."},
+                "approved": {"description": "Whether this input was reviewed for the requested projection."},
+                "summary": {"description": "Optional text for the source entry."}
+              }
+            }
+          },
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": {"description": "Owner and repository name."},
+                "path": {"description": "Path relative to the repository root."},
+                "revision": {"description": "Pinned source revision."},
+                "sha256": {"description": "SHA-256 of the referenced bytes."},
+                "visibility": {"description": "Visibility of the source."},
+                "license": {"description": "License of this source."},
+                "artifact_id": {"description": "Repository-scoped artifact identifier."},
+                "bytes_sha256": {"description": "Legacy digest field used when sha256 is absent."},
+                "depends_on": {"description": "Registry dependency names passed through the request. The renderer does not resolve them."}
+              }
+            }
+          },
           "public_only": {"type": "boolean"}
         }
       },
@@ -366,7 +398,26 @@
         "additionalProperties": false,
         "required": ["projects"],
         "properties": {
-          "projects": {"type": "array", "items": {"type": "object"}},
+          "projects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": {"description": "Owner and repository name."},
+                "readme_path": {"description": "README path relative to the repository root."},
+                "license_spdx": {"description": "License identifier for the README."},
+                "visibility": {"description": "Visibility of the README."},
+                "expected_readme_text": {"description": "Text from the expected projection."},
+                "observed_readme_text": {"description": "Text on the surface being checked."},
+                "rebuilt_readme_text": {"description": "Text from the second build."},
+                "source_labels": {"items": {"properties": {
+                  "path": {"description": "Source path relative to its repository."},
+                  "label": {"description": "Authorship or derivation category."},
+                  "sha256": {"description": "Digest of the labeled source."}
+                }}}
+              }
+            }
+          },
           "allowed_licenses": {"type": "array", "items": {"type": "string"}},
           "allowed_visibilities": {"type": "array", "items": {"type": "string"}},
           "require_generated_marker": {"type": "boolean"}
@@ -400,8 +451,37 @@
           "project_count": {"type": "integer", "minimum": 0},
           "clean_count": {"type": "integer", "minimum": 0},
           "drifted_count": {"type": "integer", "minimum": 0},
-          "project_results": {"type": "array", "items": {"type": "object"}},
-          "shared_readme_paths": {"type": "array", "items": {"type": "object"}},
+          "project_results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": {"description": "Owner and repository name."},
+                "readme_path": {"description": "README path relative to the repository root."},
+                "license_spdx": {"description": "License identifier for the README."},
+                "visibility": {"description": "Visibility of the README."},
+                "drift_status": {"description": "Result of the text comparison."},
+                "deterministic": {"description": "Whether the repeated build matched."},
+                "non_executable": {"description": "Result of the markup check."},
+                "generated_marker_present": {"description": "Whether a generated-file marker was found."},
+                "readme_sha256": {"description": "Digest of the observed README."},
+                "source_label_count": {"description": "Number of source labels."},
+                "findings": {"description": "Diagnostics limited to this repository."}
+              }
+            }
+          },
+          "shared_readme_paths": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "readme_path": {"description": "Path present in more than one project."},
+                "repos": {"description": "Repositories with this relative path."},
+                "distinct_byte_digests": {"description": "Number of distinct observed byte digests."},
+                "status": {"description": "Result of the cross-project path check."}
+              }
+            }
+          },
           "findings": {"type": "array", "items": {"type": "string"}},
           "report_digest": {
             "type": "string",

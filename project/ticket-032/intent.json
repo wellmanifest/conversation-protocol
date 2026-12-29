@@ -1,0 +1,87 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-032",
+  "summary": "Describe README projection and validation fields for lossless API mapping (PLF-26116)",
+  "workstream": "integration",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P1",
+    "origin": "regression"
+  },
+  "allowedPaths": [
+    "project/ticket-032/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json",
+    "operations/test_readme_items_contract.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "f384da718606f01c718a283d833512787e341540",
+    "targetBranch": "main",
+    "outcome": "Expose existing README projection and validation item names to lossless mapping without changing accepted v1 values, the Markdown output or authority.",
+    "nonGoals": [
+      "Alter renderer code, execution rights or documentation sources.",
+      "Change other operations, including the independent acceptance envelope.",
+      "Install a catalog, open a PR or publish."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Use optional descriptive annotations on existing v1 schema properties. Cover nested source labels and both result arrays in native schema tests.",
+      "components": [
+        {
+          "name": "readme-operations",
+          "paths": [
+            "operations/dockuri.json",
+            "operations/test_readme_items_contract.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Describe the current static projection inputs.",
+        "Describe scoped project inputs, their labels and results."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Drop this isolated candidate or revert the reviewed commit through the repository process."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -B -m unittest discover -s operations -p test_readme_items_contract.py -v"
+        ],
+        "evidence": "Nested property declarations match native inputs and outputs, including both repository-scoped README records. Native HOLD remains visible."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -B -m unittest discover -s tests -v",
+          "wellman check",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Existing tests and governance checks pass. External sealed projection checks cover the API mapper and the local preview without dispatch."
+      }
+    ]
+  }
+}
