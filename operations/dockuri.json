@@ -415,6 +415,74 @@
           "production_gate": {"const": "HOLD"}
         }
       }
+    },
+    {
+      "id": "validate_criterion_acceptance_envelope",
+      "name": "validate_criterion_acceptance_envelope",
+      "uri": "proc://wellmanifest-conversation-protocol/validate-criterion-acceptance-envelope/v1",
+      "desc": "Validate an A0-A4 independent criterion acceptance decision envelope read-only, rejecting non-criterion bases, self-review, and inverted timestamps without auto-accepting or granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/criterion_acceptance_envelope.py:validate_criterion_acceptance_envelope",
+      "tags": ["conversation-protocol", "criterion-acceptance", "envelope", "atlas-r661"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["envelope"],
+        "properties": {
+          "envelope": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "valid",
+          "status",
+          "last_successful_stage",
+          "criterion_id",
+          "native_store_ref",
+          "merge_to_review_seconds",
+          "merge_to_decision_seconds",
+          "missing_requirements",
+          "findings",
+          "report_digest",
+          "authority",
+          "grants_execution_authority",
+          "auto_accept",
+          "auto_import",
+          "acceptance_granted",
+          "production_gate"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation-protocol/criterion-acceptance-envelope/v1"},
+          "valid": {"type": "boolean"},
+          "status": {
+            "type": "string",
+            "enum": ["QUALIFIED_READBACK_CANDIDATE", "READY_FOR_OWNER_REVIEW", "HOLD"]
+          },
+          "last_successful_stage": {
+            "type": "string",
+            "enum": ["A0", "A1", "A2", "A3_READY_FOR_OWNER", "A4_READBACK_CANDIDATE"]
+          },
+          "criterion_id": {"type": "string"},
+          "native_store_ref": {"type": "string"},
+          "merge_to_review_seconds": {"type": ["number", "null"]},
+          "merge_to_decision_seconds": {"type": ["number", "null"]},
+          "missing_requirements": {"type": "array", "items": {"type": "string"}},
+          "findings": {"type": "array", "items": {"type": "string"}},
+          "report_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "authority": {"const": "advisory_only"},
+          "grants_execution_authority": {"const": false},
+          "auto_accept": {"const": false},
+          "auto_import": {"const": false},
+          "acceptance_granted": {"const": false},
+          "production_gate": {"const": "HOLD"}
+        }
+      }
     }
   ]
 }
