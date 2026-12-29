@@ -20,9 +20,14 @@ from typing import Any
 README_DRIFT_QUALIFIER_SCHEMA = (
     "wellmanifest.conversation-protocol/readme-drift-qualification/v1"
 )
+STATIC_README_PROJECTION_SCHEMA = (
+    "wellmanifest.conversation-protocol/static-readme-projection/v1"
+)
+ALLOWED_VISIBILITIES = frozenset({"public", "internal", "restricted", "owner_only"})
 _REPO_SLUG_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 _SHA256_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:")
+_FENCE_RUN_RE = re.compile(r"(`{3,}|~{3,})")
 
 # Dynamically composed so static scanners never flag validator patterns.
 _SECRET_PATTERNS = (
@@ -55,6 +60,14 @@ def _canonical_sha256(value: Any) -> str:
 
 def _is_nonempty_str(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
+
+
+def _sanitize_inline(text: str) -> str:
+    collapsed = " ".join(text.splitlines()).strip()
+    return _FENCE_RUN_RE.sub(
+        lambda match: match.group(1).replace("`", "'").replace("~", "-"),
+        collapsed,
+    )
 
 
 def _add_finding(findings: list[str], code: str) -> None:
@@ -205,6 +218,7 @@ def qualify_readme_drift_and_collisions(
     seen_paths: dict[tuple[str, str], str] = {}
     id_collisions: list[str] = []
     path_collisions: list[str] = []
+    entries_by_rel_path: dict[str, list[dict[str, Any]]] = {}
     graph: dict[tuple[str, str], list[tuple[str, str]]] = {}
     distinct_repos: set[str] = {norm_repo} if _is_valid_repo_slug(norm_repo) else set()
 
@@ -232,6 +246,49 @@ def qualify_readme_drift_and_collisions(
         if norm_path is None:
             _add_finding(findings, "artifact_path_traversal_forbidden")
             continue
+
+        raw_sha = raw.get("sha256") if "sha256" in raw else raw.get("bytes_sha256")
+        art_sha: str | None = None
+        if raw_sha is not None:
+            if not isinstance(raw_sha, str) or not _SHA256_RE.fullmatch(raw_sha.strip()):
+                _add_finding(findings, "invalid_artifact_digest")
+            else:
+                art_sha = raw_sha.strip()
+
+        raw_rev = raw.get("revision")
+        art_rev: str | None = None
+        if raw_rev is not None:
+            if not _is_nonempty_str(raw_rev):
+                _add_finding(findings, "invalid_artifact_metadata")
+            else:
+                art_rev = raw_rev.strip()
+
+        raw_lic = raw.get("license")
+        art_lic: str | None = None
+        if raw_lic is not None:
+            if not _is_nonempty_str(raw_lic):
+                _add_finding(findings, "invalid_artifact_metadata")
+            else:
+                art_lic = raw_lic.strip()
+
+        raw_vis = raw.get("visibility")
+        art_vis: str | None = None
+        if raw_vis is not None:
+            if not isinstance(raw_vis, str) or raw_vis.strip() not in ALLOWED_VISIBILITIES:
+                _add_finding(findings, "invalid_artifact_visibility")
+            else:
+                art_vis = raw_vis.strip()
+
+        entries_by_rel_path.setdefault(norm_path, []).append(
+            {
+                "repo": art_repo,
+                "artifact_id": art_id,
+                "sha256": art_sha,
+                "revision": art_rev,
+                "license": art_lic,
+                "visibility": art_vis,
+            }
+        )
 
         id_key = (art_repo, art_id)
         if id_key in seen_ids:
@@ -265,6 +322,27 @@ def qualify_readme_drift_and_collisions(
     cycle_nodes = _detect_cycles(graph)
     if cycle_nodes:
         _add_finding(findings, "artifact_dependency_cycle")
+
+    cross_repo_shared_paths: list[dict[str, Any]] = []
+    for rel_path in sorted(entries_by_rel_path):
+        entries = entries_by_rel_path[rel_path]
+        repos_at_path = sorted({entry["repo"] for entry in entries})
+        if len(repos_at_path) >= 2:
+            distinct_digests = sorted(
+                {entry["sha256"] for entry in entries if entry["sha256"] is not None}
+            )
+            cross_repo_shared_paths.append(
+                {
+                    "path": rel_path,
+                    "repos": repos_at_path,
+                    "distinct_digests": distinct_digests,
+                    "distinct_bytes_confirmed": len(distinct_digests) >= 2,
+                    "identities": sorted(
+                        entries,
+                        key=lambda entry: (entry["repo"], entry["artifact_id"]),
+                    ),
+                }
+            )
 
     resolved_joins = 0
     unresolved_joins = 0
@@ -364,12 +442,272 @@ def qualify_readme_drift_and_collisions(
             "id_collisions": sorted(id_collisions),
             "path_collisions": sorted(path_collisions),
             "cycle_nodes": cycle_nodes,
+            "cross_repo_shared_paths": cross_repo_shared_paths,
         },
         "source_join_summary": {
             "total_joins": total_joins,
             "resolved_joins": resolved_joins,
             "unresolved_joins": unresolved_joins,
         },
+        "findings": findings,
+    }
+    return {
+        **body,
+        "report_digest": _canonical_sha256(body),
+        "authority": "advisory_only",
+        "grants_execution_authority": False,
+        "auto_publish": False,
+        "auto_import": False,
+        "acceptance_granted": False,
+        "production_gate": "HOLD",
+    }
+
+
+def render_static_readme_projection(
+    *,
+    repo: str,
+    title: str,
+    approved_inputs: Sequence[Mapping[str, Any]],
+    artifacts: Sequence[Mapping[str, Any]] = (),
+    public_only: bool = True,
+) -> dict[str, Any]:
+    """Render a deterministic LLM-off Markdown README projection from approved static inputs."""
+    findings: list[str] = []
+
+    norm_repo = repo.strip() if isinstance(repo, str) else ""
+    if not _is_valid_repo_slug(norm_repo):
+        _add_finding(findings, "invalid_repo_slug")
+
+    clean_title = _sanitize_inline(title) if _is_nonempty_str(title) else ""
+    if not clean_title:
+        _add_finding(findings, "invalid_static_input")
+
+    _scan_payload(
+        {
+            "repo": repo,
+            "title": title,
+            "approved_inputs": list(approved_inputs),
+            "artifacts": list(artifacts),
+        },
+        findings,
+    )
+
+    excluded_non_public_count = 0
+    included_inputs: list[dict[str, str]] = []
+    seen_input_keys: set[tuple[str, str, str]] = set()
+
+    for raw in approved_inputs:
+        if not isinstance(raw, Mapping):
+            _add_finding(findings, "invalid_static_input")
+            continue
+        if raw.get("approved") is not True:
+            _add_finding(findings, "unapproved_static_input")
+            continue
+        raw_repo = raw.get("repo", norm_repo)
+        source_id = raw.get("source_id")
+        raw_path = raw.get("path")
+        raw_sha = raw.get("sha256")
+        raw_rev = raw.get("revision")
+        raw_vis = raw.get("visibility")
+        raw_lic = raw.get("license")
+        raw_summary = raw.get("summary")
+
+        if not _is_valid_repo_slug(raw_repo) or not _is_nonempty_str(source_id):
+            _add_finding(findings, "invalid_static_input")
+            continue
+        norm_path = _normalize_safe_rel_path(raw_path)
+        if norm_path is None:
+            _add_finding(findings, "artifact_path_traversal_forbidden")
+            continue
+        if not isinstance(raw_sha, str) or not _SHA256_RE.fullmatch(raw_sha.strip()):
+            _add_finding(findings, "invalid_artifact_digest")
+            continue
+        if not _is_nonempty_str(raw_rev):
+            _add_finding(findings, "invalid_static_input")
+            continue
+        if not isinstance(raw_vis, str) or raw_vis.strip() not in ALLOWED_VISIBILITIES:
+            _add_finding(findings, "invalid_artifact_visibility")
+            continue
+        if raw_lic is not None and not _is_nonempty_str(raw_lic):
+            _add_finding(findings, "invalid_artifact_metadata")
+            continue
+        if raw_summary is not None and not isinstance(raw_summary, str):
+            _add_finding(findings, "invalid_static_input")
+            continue
+
+        item_repo = raw_repo.strip()
+        item_source_id = _sanitize_inline(source_id)
+        item_vis = raw_vis.strip()
+        if public_only and item_vis != "public":
+            excluded_non_public_count += 1
+            continue
+
+        dedup_key = (item_repo, norm_path, item_source_id)
+        if dedup_key in seen_input_keys:
+            _add_finding(findings, "repo_scoped_artifact_id_collision")
+            continue
+        seen_input_keys.add(dedup_key)
+
+        included_inputs.append(
+            {
+                "repo": item_repo,
+                "path": norm_path,
+                "source_id": item_source_id,
+                "revision": _sanitize_inline(raw_rev),
+                "sha256": raw_sha.strip(),
+                "visibility": item_vis,
+                "license": _sanitize_inline(raw_lic) if isinstance(raw_lic, str) else "unspecified",
+                "summary": _sanitize_inline(raw_summary) if isinstance(raw_summary, str) else "",
+            }
+        )
+
+    included_artifacts: list[dict[str, str]] = []
+    seen_art_ids: set[tuple[str, str]] = set()
+    seen_art_paths: set[tuple[str, str]] = set()
+
+    for raw in artifacts:
+        if not isinstance(raw, Mapping):
+            _add_finding(findings, "invalid_artifact_item")
+            continue
+        raw_repo = raw.get("repo", norm_repo)
+        artifact_id = raw.get("artifact_id")
+        raw_path = raw.get("path")
+        raw_sha = raw.get("sha256") if "sha256" in raw else raw.get("bytes_sha256")
+        raw_rev = raw.get("revision")
+        raw_lic = raw.get("license")
+        raw_vis = raw.get("visibility")
+
+        if not _is_valid_repo_slug(raw_repo) or not _is_nonempty_str(artifact_id):
+            _add_finding(findings, "invalid_artifact_item")
+            continue
+        norm_path = _normalize_safe_rel_path(raw_path)
+        if norm_path is None:
+            _add_finding(findings, "artifact_path_traversal_forbidden")
+            continue
+        if raw_sha is not None and (
+            not isinstance(raw_sha, str) or not _SHA256_RE.fullmatch(raw_sha.strip())
+        ):
+            _add_finding(findings, "invalid_artifact_digest")
+            continue
+        if raw_rev is not None and not _is_nonempty_str(raw_rev):
+            _add_finding(findings, "invalid_artifact_metadata")
+            continue
+        if raw_lic is not None and not _is_nonempty_str(raw_lic):
+            _add_finding(findings, "invalid_artifact_metadata")
+            continue
+        if raw_vis is not None and (
+            not isinstance(raw_vis, str) or raw_vis.strip() not in ALLOWED_VISIBILITIES
+        ):
+            _add_finding(findings, "invalid_artifact_visibility")
+            continue
+
+        art_repo = raw_repo.strip()
+        art_id = _sanitize_inline(artifact_id)
+        art_vis = raw_vis.strip() if isinstance(raw_vis, str) else "unspecified"
+        if public_only and isinstance(raw_vis, str) and art_vis != "public":
+            excluded_non_public_count += 1
+            continue
+
+        id_key = (art_repo, art_id)
+        if id_key in seen_art_ids:
+            _add_finding(findings, "repo_scoped_artifact_id_collision")
+            continue
+        seen_art_ids.add(id_key)
+
+        path_key = (art_repo, norm_path)
+        if path_key in seen_art_paths:
+            _add_finding(findings, "repo_scoped_artifact_path_collision")
+            continue
+        seen_art_paths.add(path_key)
+
+        included_artifacts.append(
+            {
+                "repo": art_repo,
+                "path": norm_path,
+                "artifact_id": art_id,
+                "revision": _sanitize_inline(raw_rev) if isinstance(raw_rev, str) else "unspecified",
+                "license": _sanitize_inline(raw_lic) if isinstance(raw_lic, str) else "unspecified",
+                "visibility": art_vis,
+                "sha256": raw_sha.strip() if isinstance(raw_sha, str) else "unspecified",
+            }
+        )
+
+    sorted_inputs = sorted(
+        included_inputs,
+        key=lambda item: (item["repo"], item["path"], item["source_id"]),
+    )
+    sorted_artifacts = sorted(
+        included_artifacts,
+        key=lambda item: (item["repo"], item["path"], item["artifact_id"]),
+    )
+
+    input_manifest_sha256 = _canonical_sha256(
+        {
+            "repo": norm_repo,
+            "title": clean_title,
+            "public_only": bool(public_only),
+            "inputs": sorted_inputs,
+            "artifacts": sorted_artifacts,
+        }
+    )
+
+    valid = not findings
+    if valid:
+        lines = [
+            "<!-- GENERATED: do not edit manually; static-input projection -->",
+            f"# {clean_title}",
+            "",
+            "<!-- anchor:approved-static-inputs -->",
+            "## Approved Static Inputs",
+            "",
+        ]
+        if sorted_inputs:
+            for item in sorted_inputs:
+                suffix = f" — {item['summary']}" if item["summary"] else ""
+                lines.append(
+                    f"- `{item['repo']}:{item['path']}` (`{item['source_id']}`, "
+                    f"rev `{item['revision']}`, `{item['sha256']}`, "
+                    f"visibility `{item['visibility']}`){suffix}"
+                )
+        else:
+            lines.append("_none_")
+
+        lines.extend(
+            [
+                "",
+                "<!-- anchor:repo-scoped-artifacts -->",
+                "## Repo-Scoped Artifacts",
+                "",
+            ]
+        )
+        if sorted_artifacts:
+            for art in sorted_artifacts:
+                lines.append(
+                    f"- `{art['repo']}:{art['path']}` (`{art['artifact_id']}`, "
+                    f"rev `{art['revision']}`, license `{art['license']}`, "
+                    f"visibility `{art['visibility']}`, `{art['sha256']}`)"
+                )
+        else:
+            lines.append("_none_")
+
+        markdown = "\n".join(lines) + "\n"
+        rendered_sha256: str | None = _sha256_text(markdown)
+    else:
+        markdown = ""
+        rendered_sha256 = None
+
+    body = {
+        "schema": STATIC_README_PROJECTION_SCHEMA,
+        "valid": valid,
+        "status": "RENDERED" if valid else "HOLD",
+        "repo": norm_repo,
+        "public_only": bool(public_only),
+        "markdown": markdown,
+        "rendered_sha256": rendered_sha256,
+        "input_manifest_sha256": input_manifest_sha256,
+        "included_input_count": len(sorted_inputs),
+        "included_artifact_count": len(sorted_artifacts),
+        "excluded_non_public_count": excluded_non_public_count,
         "findings": findings,
     }
     return {

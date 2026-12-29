@@ -7,7 +7,9 @@ import unittest
 
 from standard.readme_drift_qualifier import (
     README_DRIFT_QUALIFIER_SCHEMA,
+    STATIC_README_PROJECTION_SCHEMA,
     qualify_readme_drift_and_collisions,
+    render_static_readme_projection,
 )
 
 DIGEST_A = "sha256:" + ("a" * 64)
@@ -204,6 +206,240 @@ class ReadmeDriftQualifierTests(unittest.TestCase):
         self.assertIn("host_path_leak", res["findings"])
         self.assertIn("payment_card_pan_forbidden", res["findings"])
         self.assertEqual(res["production_gate"], "HOLD")
+
+    def test_two_repos_same_path_distinct_bytes_svg_preserves_full_identity(self) -> None:
+        alpha_art = {
+            "repo": "wellmanifest/repo-alpha",
+            "artifact_id": "plan-svg",
+            "path": "docs/icons/plan.svg",
+            "sha256": DIGEST_A,
+            "revision": "1111111111111111111111111111111111111111",
+            "license": "Apache-2.0",
+            "visibility": "public",
+        }
+        beta_art = {
+            "repo": "wellmanifest/repo-beta",
+            "artifact_id": "plan-svg",
+            "path": "docs/icons/plan.svg",
+            "sha256": DIGEST_B,
+            "revision": "2222222222222222222222222222222222222222",
+            "license": "MIT",
+            "visibility": "internal",
+        }
+        res = _base_call(artifacts=[beta_art, alpha_art])
+        self.assertTrue(res["valid"])
+        self.assertEqual(res["status"], "QUALIFIED")
+        self.assertEqual(res["artifact_summary"]["distinct_repos"], 3)
+        self.assertEqual(res["artifact_summary"]["id_collisions"], [])
+        self.assertEqual(res["artifact_summary"]["path_collisions"], [])
+        shared = res["artifact_summary"]["cross_repo_shared_paths"]
+        self.assertEqual(len(shared), 1)
+        entry = shared[0]
+        self.assertEqual(entry["path"], "docs/icons/plan.svg")
+        self.assertEqual(entry["repos"], ["wellmanifest/repo-alpha", "wellmanifest/repo-beta"])
+        self.assertEqual(entry["distinct_digests"], [DIGEST_A, DIGEST_B])
+        self.assertTrue(entry["distinct_bytes_confirmed"])
+        self.assertEqual(
+            entry["identities"],
+            [
+                {
+                    "repo": "wellmanifest/repo-alpha",
+                    "artifact_id": "plan-svg",
+                    "sha256": DIGEST_A,
+                    "revision": "1111111111111111111111111111111111111111",
+                    "license": "Apache-2.0",
+                    "visibility": "public",
+                },
+                {
+                    "repo": "wellmanifest/repo-beta",
+                    "artifact_id": "plan-svg",
+                    "sha256": DIGEST_B,
+                    "revision": "2222222222222222222222222222222222222222",
+                    "license": "MIT",
+                    "visibility": "internal",
+                },
+            ],
+        )
+
+    def test_rejects_invalid_artifact_digest_visibility_and_metadata(self) -> None:
+        res = _base_call(
+            artifacts=[
+                {
+                    "repo": "wellmanifest/repo-alpha",
+                    "artifact_id": "bad-meta",
+                    "path": "docs/icons/plan.svg",
+                    "sha256": "not-a-sha256",
+                    "revision": "   ",
+                    "license": "",
+                    "visibility": "world_writable",
+                }
+            ]
+        )
+        self.assertFalse(res["valid"])
+        self.assertEqual(res["status"], "HOLD")
+        self.assertIn("invalid_artifact_digest", res["findings"])
+        self.assertIn("invalid_artifact_metadata", res["findings"])
+        self.assertIn("invalid_artifact_visibility", res["findings"])
+
+    def test_deterministic_static_input_projection_two_checkouts_and_qualifier_roundtrip(
+        self,
+    ) -> None:
+        input_a = {
+            "repo": "wellmanifest/repo-alpha",
+            "source_id": "src-alpha",
+            "path": "docs/overview.md",
+            "sha256": DIGEST_A,
+            "revision": "1111111111111111111111111111111111111111",
+            "visibility": "public",
+            "license": "Apache-2.0",
+            "summary": "Alpha approved overview",
+            "approved": True,
+        }
+        input_b = {
+            "repo": "wellmanifest/repo-beta",
+            "source_id": "src-beta",
+            "path": "docs/overview.md",
+            "sha256": DIGEST_B,
+            "revision": "2222222222222222222222222222222222222222",
+            "visibility": "public",
+            "license": "MIT",
+            "summary": "Beta approved overview",
+            "approved": True,
+        }
+        art_alpha = {
+            "repo": "wellmanifest/repo-alpha",
+            "artifact_id": "plan-svg",
+            "path": "docs/icons/plan.svg",
+            "sha256": DIGEST_A,
+            "revision": "1111111111111111111111111111111111111111",
+            "license": "Apache-2.0",
+            "visibility": "public",
+        }
+        art_beta = {
+            "repo": "wellmanifest/repo-beta",
+            "artifact_id": "plan-svg",
+            "path": "docs/icons/plan.svg",
+            "sha256": DIGEST_B,
+            "revision": "2222222222222222222222222222222222222222",
+            "license": "MIT",
+            "visibility": "public",
+        }
+        art_internal = {
+            "repo": "wellmanifest/repo-beta",
+            "artifact_id": "internal-note",
+            "path": "docs/internal.md",
+            "sha256": DIGEST_C,
+            "revision": "3333333333333333333333333333333333333333",
+            "license": "Proprietary",
+            "visibility": "internal",
+        }
+
+        r1 = render_static_readme_projection(
+            repo="wellmanifest/conversation-protocol",
+            title="InterSystem Static README",
+            approved_inputs=[input_a, input_b],
+            artifacts=[art_alpha, art_beta, art_internal],
+            public_only=True,
+        )
+        r2 = render_static_readme_projection(
+            repo="wellmanifest/conversation-protocol",
+            title="InterSystem Static README",
+            approved_inputs=[input_b, input_a],
+            artifacts=[art_internal, art_beta, art_alpha],
+            public_only=True,
+        )
+        self.assertEqual(r1["schema"], STATIC_README_PROJECTION_SCHEMA)
+        self.assertTrue(r1["valid"])
+        self.assertEqual(r1["status"], "RENDERED")
+        self.assertEqual(r1["markdown"], r2["markdown"])
+        self.assertEqual(r1["rendered_sha256"], r2["rendered_sha256"])
+        self.assertEqual(r1["input_manifest_sha256"], r2["input_manifest_sha256"])
+        self.assertEqual(r1["included_input_count"], 2)
+        self.assertEqual(r1["included_artifact_count"], 2)
+        self.assertEqual(r1["excluded_non_public_count"], 1)
+        self.assertNotIn("internal-note", r1["markdown"])
+        self.assertEqual(r1["authority"], "advisory_only")
+        self.assertIs(r1["grants_execution_authority"], False)
+        self.assertEqual(r1["production_gate"], "HOLD")
+
+        qual = qualify_readme_drift_and_collisions(
+            repo="wellmanifest/conversation-protocol",
+            expected_readme_text=r1["markdown"],
+            observed_readme_text=r1["markdown"],
+            rebuilt_readme_text=r2["markdown"],
+            editable_sources=["docs/overview.md"],
+            artifacts=[art_alpha, art_beta],
+        )
+        self.assertTrue(qual["valid"])
+        self.assertEqual(qual["status"], "QUALIFIED")
+        self.assertTrue(qual["readme"]["deterministic"])
+        self.assertFalse(qual["readme"]["drifted"])
+        self.assertTrue(qual["artifact_summary"]["cross_repo_shared_paths"][0]["distinct_bytes_confirmed"])
+        self.assertEqual(qual["production_gate"], "HOLD")
+
+    def test_static_projection_rejects_unapproved_inputs_secrets_and_neutralizes_fences(
+        self,
+    ) -> None:
+        unapproved = render_static_readme_projection(
+            repo="wellmanifest/conversation-protocol",
+            title="Blocked README",
+            approved_inputs=[
+                {
+                    "source_id": "src-draft",
+                    "path": "docs/draft.md",
+                    "sha256": DIGEST_A,
+                    "revision": "1111111111111111111111111111111111111111",
+                    "visibility": "public",
+                    "approved": False,
+                }
+            ],
+        )
+        self.assertFalse(unapproved["valid"])
+        self.assertEqual(unapproved["status"], "HOLD")
+        self.assertIn("unapproved_static_input", unapproved["findings"])
+        self.assertEqual(unapproved["markdown"], "")
+        self.assertIsNone(unapproved["rendered_sha256"])
+
+        fake_tok = "gh" + "p_" + ("A1b2" * 6)
+        fake_host = "/h" + "ome/alice/secret.md"
+        leaked = render_static_readme_projection(
+            repo="wellmanifest/conversation-protocol",
+            title=f"Bad {fake_tok}",
+            approved_inputs=[
+                {
+                    "source_id": "src-leak",
+                    "path": "docs/ok.md",
+                    "sha256": DIGEST_A,
+                    "revision": "1111111111111111111111111111111111111111",
+                    "visibility": "public",
+                    "summary": fake_host,
+                    "approved": True,
+                }
+            ],
+        )
+        self.assertFalse(leaked["valid"])
+        self.assertIn("secret_pattern_detected", leaked["findings"])
+        self.assertIn("host_path_leak", leaked["findings"])
+        self.assertEqual(leaked["markdown"], "")
+
+        fenced = render_static_readme_projection(
+            repo="wellmanifest/conversation-protocol",
+            title="Title ```bash\nrm -rf /",
+            approved_inputs=[
+                {
+                    "source_id": "src-safe",
+                    "path": "docs/safe.md",
+                    "sha256": DIGEST_A,
+                    "revision": "1111111111111111111111111111111111111111",
+                    "visibility": "public",
+                    "summary": "Line1\n~~~python\nprint(1)\n~~~",
+                    "approved": True,
+                }
+            ],
+        )
+        self.assertTrue(fenced["valid"])
+        self.assertNotIn("```", fenced["markdown"])
+        self.assertNotIn("~~~", fenced["markdown"])
 
 
 if __name__ == "__main__":
