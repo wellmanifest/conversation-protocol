@@ -1,0 +1,93 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-016",
+  "summary": "Add transport-neutral artifact-exchange profile for URIExchange",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-016/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/artifact_exchange.py",
+    "tests/test_artifact_exchange.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8fe1d324293d371021ab53d22dae67ada2bbead8",
+    "targetBranch": "main",
+    "outcome": "Normative, transport-neutral artifact-exchange profile for Atlas r6.49 URIExchange inside wellmanifest/conversation-protocol with manifest validation, draft conversion, HTTP/SSE/WS/gRPC envelope parity, safe destination path enforcement, immutable revision chains, replay/conflict/readback checks, and decision/consent binding.",
+    "nonGoals": [
+      "Do not modify schemas/event.schema.json, standard/reference.py, or any existing files.",
+      "Do not open network sockets, run a transport server, or grant execution/import authority.",
+      "Do not migrate Planfile ticket statuses or create new canonical Atlas IDs."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 35,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add pure-stdlib standard/artifact_exchange.py reusing reference.py primitives (ConversationError, _URI, _AT, _SLUG) with zero new runtime dependencies, verified by zero-skip tests in tests/test_artifact_exchange.py.",
+      "components": [
+        {
+          "name": "artifact-exchange",
+          "paths": [
+            "standard/artifact_exchange.py",
+            "tests/test_artifact_exchange.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add standard/artifact_exchange.py (canonical_manifest_sha256, validate_manifest, from_draft_manifest, map_transport_envelope, evaluate_exchange_lifecycle)."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_artifact_exchange.py -v"
+        ],
+        "evidence": "All artifact-exchange tests pass with zero skipped tests."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check standard/artifact_exchange.py tests/test_artifact_exchange.py"
+        ],
+        "evidence": "Zero ruff errors on new files."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m compileall -q standard tests",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Existing and new tests pass, clean compileall, and GOV-PASS."
+      }
+    ]
+  }
+}
