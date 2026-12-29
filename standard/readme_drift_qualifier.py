@@ -24,6 +24,7 @@ STATIC_README_PROJECTION_SCHEMA = (
     "wellmanifest.conversation-protocol/static-readme-projection/v1"
 )
 ALLOWED_VISIBILITIES = frozenset({"public", "internal", "restricted", "owner_only"})
+_UNSPECIFIED_METADATA = frozenset({"unknown", "unspecified", "noassertion", "none"})
 _REPO_SLUG_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
 _SHA256_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _WIN_DRIVE_RE = re.compile(r"^[A-Za-z]:")
@@ -604,9 +605,23 @@ def render_static_readme_projection(
         art_repo = raw_repo.strip()
         art_id = _sanitize_inline(artifact_id)
         art_vis = raw_vis.strip() if isinstance(raw_vis, str) else "unspecified"
-        if public_only and isinstance(raw_vis, str) and art_vis != "public":
-            excluded_non_public_count += 1
-            continue
+        if public_only:
+            if raw_vis is None:
+                _add_finding(findings, "invalid_artifact_visibility")
+                continue
+            if art_vis != "public":
+                excluded_non_public_count += 1
+                continue
+            # The Registry still verifies the actual bytes and export rights.
+            if raw_sha is None:
+                _add_finding(findings, "invalid_artifact_digest")
+                continue
+            if any(
+                value is None or value.strip().casefold() in _UNSPECIFIED_METADATA
+                for value in (raw_rev, raw_lic)
+            ):
+                _add_finding(findings, "invalid_artifact_metadata")
+                continue
 
         id_key = (art_repo, art_id)
         if id_key in seen_art_ids:

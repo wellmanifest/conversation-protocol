@@ -377,6 +377,66 @@ class ReadmeDriftQualifierTests(unittest.TestCase):
         self.assertTrue(qual["artifact_summary"]["cross_repo_shared_paths"][0]["distinct_bytes_confirmed"])
         self.assertEqual(qual["production_gate"], "HOLD")
 
+    def test_incomplete_public_artifact_holds_the_whole_projection(self) -> None:
+        artifact = {
+            "artifact_id": "guide",
+            "path": "docs/guide.md",
+            "revision": "1" * 40,
+            "license": "Apache-2.0",
+            "visibility": "public",
+            "sha256": DIGEST_A,
+        }
+        for field in ("visibility", "revision", "license", "sha256"):
+            for value in (None, " UNKNOWN ", "unspecified", "NOASSERTION", "None"):
+                with self.subTest(field=field, value=value):
+                    broken = dict(artifact)
+                    if value is None:
+                        del broken[field]
+                    else:
+                        broken[field] = value
+                    result = render_static_readme_projection(
+                        repo="wellmanifest/registry",
+                        title="Example",
+                        approved_inputs=[],
+                        artifacts=[
+                            dict(artifact, artifact_id="other", path="docs/other.md"),
+                            broken,
+                        ],
+                    )
+                    self.assertEqual(result["status"], "HOLD")
+                    issue = {
+                        "visibility": "invalid_artifact_visibility",
+                        "sha256": "invalid_artifact_digest",
+                    }.get(field, "invalid_artifact_metadata")
+                    self.assertIn(issue, result["findings"])
+                    self.assertEqual(result["markdown"], "")
+                    self.assertIsNone(result["rendered_sha256"])
+                    self.assertFalse(result["auto_publish"])
+
+    def test_static_public_metadata_gate_preserves_nonpublic_filter_and_digest_alias(self) -> None:
+        params = {"repo": "wellmanifest/registry", "title": "Example", "approved_inputs": []}
+        public = {
+            "artifact_id": "guide",
+            "path": "docs/guide.md",
+            "revision": "1" * 40,
+            "license": "Apache-2.0",
+            "visibility": "public",
+        }
+        hidden = {"artifact_id": "other", "path": "docs/other.md", "visibility": "owner_only"}
+        result = render_static_readme_projection(
+            **params, artifacts=[dict(public, bytes_sha256=DIGEST_A), hidden]
+        )
+        expected = render_static_readme_projection(
+            **params, artifacts=[dict(public, sha256=DIGEST_A)]
+        )
+        self.assertTrue(result["valid"], result["findings"])
+        self.assertEqual(result["excluded_non_public_count"], 1)
+        self.assertEqual(result["markdown"], expected["markdown"])
+        self.assertNotIn(hidden["path"], result["markdown"])
+        local = render_static_readme_projection(**params, artifacts=[hidden], public_only=False)
+        self.assertTrue(local["valid"], local["findings"])
+        self.assertIn(hidden["path"], local["markdown"])
+
     def test_static_projection_rejects_unapproved_inputs_secrets_and_neutralizes_fences(
         self,
     ) -> None:
