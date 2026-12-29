@@ -18,6 +18,9 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 README_RENDER_POLICY_SCHEMA = "wellmanifest.conversation-protocol/readme-render-policy/v1"
+README_RENDER_POLICY_MARKDOWN_SCHEMA = (
+    "wellmanifest.conversation-protocol/readme-render-policy-markdown/v1"
+)
 ALLOWED_VISIBILITIES = frozenset({"public", "internal", "owner_only", "restricted"})
 ALLOWED_SOURCE_LABELS = frozenset(
     {"generated", "manual_editable", "external_pinned", "derived_redacted"}
@@ -336,6 +339,127 @@ def validate_scoped_readme_render(
     return {
         **body,
         "report_digest": _canonical_sha256(body),
+        "authority": "advisory_only",
+        "grants_execution_authority": False,
+        "auto_publish": False,
+        "auto_import": False,
+        "acceptance_granted": False,
+        "production_gate": "HOLD",
+    }
+
+
+def _md_cell(value: Any) -> str:
+    if value is None:
+        return "-"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (list, tuple)):
+        text = ", ".join(_md_cell(item) for item in value)
+        return text if text else "-"
+    text = str(value).replace("\r", " ").replace("\n", " ").replace("|", r"\|").strip()
+    return text if text else "-"
+
+
+def render_scoped_readme_render_markdown(
+    report: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Render a scoped README render policy report as deterministic read-only Markdown."""
+    if (
+        not isinstance(report, Mapping)
+        or report.get("schema") != README_RENDER_POLICY_SCHEMA
+    ):
+        raise ValueError("invalid_readme_render_policy_schema")
+    scan_findings: list[str] = []
+    _scan_payload(report, scan_findings)
+    if scan_findings:
+        raise ValueError(",".join(scan_findings))
+
+    lines = [
+        "# Scoped README Render Policy",
+        "",
+        f"- `report_digest`: `{_md_cell(report.get('report_digest'))}`",
+        f"- `status`: `{_md_cell(report.get('status'))}` | `valid`: `{_md_cell(report.get('valid'))}`",
+        (
+            f"- `counts`: project_count=`{_md_cell(report.get('project_count'))}`"
+            f" | clean_count=`{_md_cell(report.get('clean_count'))}`"
+            f" | drifted_count=`{_md_cell(report.get('drifted_count'))}`"
+        ),
+        (
+            "- `authority`: `advisory_only`"
+            " | `grants_execution_authority`: `false`"
+            " | `auto_publish`: `false`"
+            " | `auto_import`: `false`"
+            " | `acceptance_granted`: `false`"
+            " | `production_gate`: `HOLD`"
+        ),
+        "",
+        "## Projects",
+        "",
+    ]
+    projects = report.get("project_results")
+    if isinstance(projects, list) and projects:
+        lines.extend(
+            [
+                "| Repo | README Path | License | Visibility | Drift | Deterministic | Non-Exec | Marker | Sources | Findings |",
+                "|---|---|---|---|---|---|---|---|---|---|",
+            ]
+        )
+        for proj in projects:
+            if not isinstance(proj, Mapping):
+                continue
+            lines.append(
+                f"| `{_md_cell(proj.get('repo'))}`"
+                f" | `{_md_cell(proj.get('readme_path'))}`"
+                f" | `{_md_cell(proj.get('license_spdx'))}`"
+                f" | `{_md_cell(proj.get('visibility'))}`"
+                f" | `{_md_cell(proj.get('drift_status'))}`"
+                f" | `{_md_cell(proj.get('deterministic'))}`"
+                f" | `{_md_cell(proj.get('non_executable'))}`"
+                f" | `{_md_cell(proj.get('generated_marker_present'))}`"
+                f" | `{_md_cell(proj.get('source_label_count'))}`"
+                f" | {_md_cell(proj.get('findings') or [])} |"
+            )
+    else:
+        lines.append("_none_")
+
+    lines.extend(["", "## Shared README Paths", ""])
+    shared = report.get("shared_readme_paths")
+    if isinstance(shared, list) and shared:
+        lines.extend(
+            [
+                "| README Path | Repos | Distinct Byte Digests | Status |",
+                "|---|---|---|---|",
+            ]
+        )
+        for entry in shared:
+            if not isinstance(entry, Mapping):
+                continue
+            lines.append(
+                f"| `{_md_cell(entry.get('readme_path'))}`"
+                f" | {_md_cell(entry.get('repos') or [])}"
+                f" | `{_md_cell(entry.get('distinct_byte_digests'))}`"
+                f" | `{_md_cell(entry.get('status'))}` |"
+            )
+    else:
+        lines.append("_none_")
+
+    lines.extend(["", "## Findings", ""])
+    findings = report.get("findings")
+    if isinstance(findings, list) and findings:
+        for item in findings:
+            lines.append(f"- `{_md_cell(item)}`")
+    else:
+        lines.append("_none_")
+
+    markdown = "\n".join(lines) + "\n"
+    markdown_digest = _sha256_text(markdown)
+    return {
+        "schema": README_RENDER_POLICY_MARKDOWN_SCHEMA,
+        "valid": True,
+        "status": _md_cell(report.get("status")),
+        "report_digest": _md_cell(report.get("report_digest")),
+        "markdown_digest": markdown_digest,
+        "markdown": markdown,
         "authority": "advisory_only",
         "grants_execution_authority": False,
         "auto_publish": False,

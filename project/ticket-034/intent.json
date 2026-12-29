@@ -1,0 +1,77 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-034",
+  "summary": "Add deterministic read-only Markdown renderer for scoped README render policy reports",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-034/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/readme_render_policy.py",
+    "tests/test_readme_render_policy.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "f384da718606f01c718a283d833512787e341540",
+    "targetBranch": "main",
+    "outcome": "Add render_scoped_readme_render_markdown() (wellmanifest.conversation-protocol/readme-render-policy-markdown/v1) in standard/readme_render_policy.py with single-pass escaping, security scans, deterministic SHA-256 digest, and non-authority HOLD invariants, plus unit tests in tests/test_readme_render_policy.py.",
+    "nonGoals": [
+      "Modifying operations/* or tests/test_dockuri_manifest.py in this application workstream ticket.",
+      "Granting execution, publication, auto-import, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Stdlib-only fail-closed pure Markdown renderer reusing _scan_payload() and emitting a closed 12-key advisory-only dict.",
+      "components": [
+        {
+          "name": "readme-render-policy-markdown",
+          "paths": [
+            "standard/readme_render_policy.py",
+            "tests/test_readme_render_policy.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Expose standard/readme_render_policy.py:render_scoped_readme_render_markdown."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_*.py' -v",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "project/ticket-034/README.md"
+      }
+    ]
+  }
+}
