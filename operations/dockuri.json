@@ -144,6 +144,76 @@
       "outputSchema": {
         "type": "object"
       }
+    },
+    {
+      "id": "index_markdown_artifacts",
+      "name": "index_markdown_artifacts",
+      "uri": "proc://wellmanifest-conversation-protocol/index-markdown-artifacts/v1",
+      "desc": "Index Markdown heading hierarchy and fenced/marked blocks read-only with exact UTF-8 byte spans, SHA-256 hashes, explicit IDs, and qualified registry refs without executing embedded code.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/markdown_artifacts.py:index_markdown_artifacts",
+      "tags": ["conversation-protocol", "markdown-artifacts", "readback", "atlas-r657"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["doc_id", "revision", "markdown_text", "source_ref"],
+        "properties": {
+          "doc_id": {"type": "string"},
+          "revision": {"type": "string"},
+          "markdown_text": {"type": "string"},
+          "source_ref": {"type": "string"},
+          "allowed_registry_refs": {"type": ["array", "null"], "items": {"type": "string"}},
+          "require_explicit_ids": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "valid",
+          "status",
+          "doc_id",
+          "revision",
+          "source_ref",
+          "doc_raw_sha256",
+          "byte_length",
+          "line_count",
+          "sections",
+          "blocks",
+          "registry_refs",
+          "findings",
+          "index_digest",
+          "authority",
+          "grants_execution_authority",
+          "auto_execute",
+          "auto_import",
+          "acceptance_granted",
+          "production_gate"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation-protocol/markdown-artifact-index/v1"},
+          "valid": {"type": "boolean"},
+          "status": {"type": "string", "enum": ["INDEXED", "HOLD"]},
+          "doc_id": {"type": "string"},
+          "revision": {"type": "string"},
+          "source_ref": {"type": "string"},
+          "doc_raw_sha256": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "byte_length": {"type": "integer", "minimum": 0},
+          "line_count": {"type": "integer", "minimum": 0},
+          "sections": {"type": "array", "items": {"type": "object"}},
+          "blocks": {"type": "array", "items": {"type": "object"}},
+          "registry_refs": {"type": "array", "items": {"type": "object"}},
+          "findings": {"type": "array", "items": {"type": "string"}},
+          "index_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "authority": {"const": "advisory_only"},
+          "grants_execution_authority": {"const": false},
+          "auto_execute": {"const": false},
+          "auto_import": {"const": false},
+          "acceptance_granted": {"const": false},
+          "production_gate": {"const": "HOLD"}
+        }
+      }
     }
   ]
 }
