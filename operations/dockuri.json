@@ -276,6 +276,82 @@
           "production_gate": {"const": "HOLD"}
         }
       }
+    },
+    {
+      "id": "render_static_readme_projection",
+      "name": "render_static_readme_projection",
+      "uri": "proc://wellmanifest-conversation-protocol/render-static-readme-projection/v1",
+      "desc": "Render a deterministic LLM-off Markdown README projection from approved static inputs and repo-scoped artifacts with public_only filtering, inert fence sanitization, and HOLD invariants without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/readme_drift_qualifier.py:render_static_readme_projection",
+      "tags": ["conversation-protocol", "readme-projection", "static-inputs", "intersystem", "atlas-r659"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repo", "title", "approved_inputs"],
+        "properties": {
+          "repo": {"type": "string"},
+          "title": {"type": "string"},
+          "approved_inputs": {"type": "array", "items": {"type": "object"}},
+          "artifacts": {"type": "array", "items": {"type": "object"}},
+          "public_only": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "valid",
+          "status",
+          "repo",
+          "public_only",
+          "markdown",
+          "rendered_sha256",
+          "input_manifest_sha256",
+          "included_input_count",
+          "included_artifact_count",
+          "excluded_non_public_count",
+          "findings",
+          "report_digest",
+          "authority",
+          "grants_execution_authority",
+          "auto_publish",
+          "auto_import",
+          "acceptance_granted",
+          "production_gate"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation-protocol/static-readme-projection/v1"},
+          "valid": {"type": "boolean"},
+          "status": {"type": "string", "enum": ["RENDERED", "HOLD"]},
+          "repo": {"type": "string"},
+          "public_only": {"type": "boolean"},
+          "markdown": {"type": "string"},
+          "rendered_sha256": {
+            "type": ["string", "null"],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "input_manifest_sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "included_input_count": {"type": "integer", "minimum": 0},
+          "included_artifact_count": {"type": "integer", "minimum": 0},
+          "excluded_non_public_count": {"type": "integer", "minimum": 0},
+          "findings": {"type": "array", "items": {"type": "string"}},
+          "report_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "authority": {"const": "advisory_only"},
+          "grants_execution_authority": {"const": false},
+          "auto_publish": {"const": false},
+          "auto_import": {"const": false},
+          "acceptance_granted": {"const": false},
+          "production_gate": {"const": "HOLD"}
+        }
+      }
     }
   ]
 }
