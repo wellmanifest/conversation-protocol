@@ -6,7 +6,9 @@ from __future__ import annotations
 import unittest
 
 from standard.readme_render_policy import (
+    README_RENDER_POLICY_MARKDOWN_SCHEMA,
     README_RENDER_POLICY_SCHEMA,
+    render_scoped_readme_render_markdown,
     validate_scoped_readme_render,
 )
 
@@ -192,6 +194,78 @@ class ReadmeRenderPolicyTests(unittest.TestCase):
         res_21 = validate_scoped_readme_render(projects=[p2, p1])
         self.assertEqual(res_12["report_digest"], res_21["report_digest"])
         self.assertEqual(res_12["project_results"], res_21["project_results"])
+
+    def test_render_markdown_qualified_two_repo_shared_path(self) -> None:
+        report = validate_scoped_readme_render(
+            projects=[
+                _project(repo="wellmanifest/urg", license_spdx="Apache-2.0", visibility="public"),
+                _project(
+                    repo="wellmanifest/scope",
+                    expected_readme_text=README_SCOPE,
+                    observed_readme_text=README_SCOPE,
+                    rebuilt_readme_text=README_SCOPE,
+                    license_spdx="MIT",
+                    visibility="internal",
+                    source_labels=[
+                        {"path": "docs/INDEX.md", "label": "generated", "sha256": f"sha256:{SHA_B}"},
+                    ],
+                ),
+            ]
+        )
+        rendered = render_scoped_readme_render_markdown(report)
+        replay = render_scoped_readme_render_markdown(report)
+        self.assertEqual(rendered, replay)
+        self.assertEqual(rendered["schema"], README_RENDER_POLICY_MARKDOWN_SCHEMA)
+        self.assertTrue(rendered["valid"])
+        self.assertEqual(rendered["status"], "QUALIFIED")
+        self.assertEqual(rendered["report_digest"], report["report_digest"])
+        self.assertTrue(str(rendered["markdown_digest"]).startswith("sha256:"))
+        self.assertEqual(rendered["authority"], "advisory_only")
+        self.assertIs(rendered["grants_execution_authority"], False)
+        self.assertIs(rendered["auto_publish"], False)
+        self.assertIs(rendered["auto_import"], False)
+        self.assertIs(rendered["acceptance_granted"], False)
+        self.assertEqual(rendered["production_gate"], "HOLD")
+        md = rendered["markdown"]
+        self.assertIn("# Scoped README Render Policy", md)
+        self.assertIn("## Projects", md)
+        self.assertIn("## Shared README Paths", md)
+        self.assertIn("## Findings", md)
+        self.assertIn("QUALIFIED_DISTINCT_REPOS", md)
+
+    def test_render_markdown_hold_and_cell_escaping(self) -> None:
+        hold_report = validate_scoped_readme_render(
+            projects=[_project(license_spdx="GPL-3.0-only", visibility="world_open")]
+        )
+        sanitized_report = {
+            **hold_report,
+            "project_results": [
+                {
+                    **hold_report["project_results"][0],
+                    "repo": "wellmanifest/urg|pipe\nbreak",
+                }
+            ],
+            "findings": ["disallowed_or_missing_license|a\nb"],
+        }
+        rendered = render_scoped_readme_render_markdown(sanitized_report)
+        self.assertEqual(rendered["status"], "HOLD")
+        self.assertIn(r"wellmanifest/urg\|pipe break", rendered["markdown"])
+        self.assertIn(r"disallowed_or_missing_license\|a b", rendered["markdown"])
+
+    def test_render_markdown_fails_closed_on_invalid_or_unsafe_payload(self) -> None:
+        valid_report = validate_scoped_readme_render(projects=[_project()])
+        fake_tok = "gh" + "p_" + ("A1b2" * 6)
+        fake_host = "/h" + "ome/alice/project/README.md"
+        luhn_pan = "4111" + (" 1111" * 3)
+        for bad in (
+            None,
+            {"schema": "invalid"},
+            {**valid_report, "findings": [fake_tok]},
+            {**valid_report, "findings": [fake_host]},
+            {**valid_report, "findings": [luhn_pan]},
+        ):
+            with self.assertRaises(ValueError):
+                render_scoped_readme_render_markdown(bad)  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
