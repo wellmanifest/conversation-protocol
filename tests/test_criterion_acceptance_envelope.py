@@ -13,7 +13,9 @@ if str(STANDARD_DIR) not in sys.path:
     sys.path.insert(0, str(STANDARD_DIR))
 
 from criterion_acceptance_envelope import (
+    CRITERION_ACCEPTANCE_ENVELOPE_MARKDOWN_SCHEMA,
     CRITERION_ACCEPTANCE_ENVELOPE_SCHEMA,
+    render_criterion_acceptance_envelope_markdown,
     validate_criterion_acceptance_envelope,
 )
 
@@ -149,6 +151,64 @@ class CriterionAcceptanceEnvelopeTests(unittest.TestCase):
         r1 = validate_criterion_acceptance_envelope(env)
         r2 = validate_criterion_acceptance_envelope(env)
         self.assertEqual(r1["report_digest"], r2["report_digest"])
+
+    def test_render_markdown_deterministic_and_non_authority(self) -> None:
+        report = validate_criterion_acceptance_envelope(
+            _base(
+                decision_basis="pr_code_review",
+                decision_id="D-010-5124",
+                independent_reviewer_actor="human:reviewer",
+                reviewed_at="2026-12-24T09:00:00Z",
+            )
+        )
+        r1 = render_criterion_acceptance_envelope_markdown(report)
+        r2 = render_criterion_acceptance_envelope_markdown(report)
+        self.assertEqual(r1["schema"], CRITERION_ACCEPTANCE_ENVELOPE_MARKDOWN_SCHEMA)
+        self.assertTrue(r1["valid"])
+        self.assertEqual(r1["status"], "HOLD")
+        self.assertEqual(r1["last_successful_stage"], "A1")
+        self.assertEqual(r1["report_digest"], report["report_digest"])
+        self.assertEqual(r1["markdown_digest"], r2["markdown_digest"])
+        self.assertEqual(r1["markdown"], r2["markdown"])
+        self.assertIn("# Criterion Acceptance Envelope", r1["markdown"])
+        self.assertIn("## Missing Requirements", r1["markdown"])
+        self.assertIn("## Findings", r1["markdown"])
+        self.assertIn("`production_gate`: `HOLD`", r1["markdown"])
+        self.assertEqual(r1["authority"], "advisory_only")
+        self.assertIs(r1["grants_execution_authority"], False)
+        self.assertIs(r1["auto_accept"], False)
+        self.assertIs(r1["auto_import"], False)
+        self.assertIs(r1["acceptance_granted"], False)
+        self.assertEqual(r1["production_gate"], "HOLD")
+
+    def test_render_markdown_escaping_and_fail_closed(self) -> None:
+        report = validate_criterion_acceptance_envelope(_base())
+        custom = dict(
+            report,
+            criterion_id="org/repo|id\n1",
+            missing_requirements=["req|a", "req\nb"],
+        )
+        rendered = render_criterion_acceptance_envelope_markdown(custom)["markdown"]
+        self.assertIn(r"org/repo\|id 1", rendered)
+        self.assertIn(r"- `req\|a`", rendered)
+        self.assertIn("- `req b`", rendered)
+        self.assertNotIn(r"\\|", rendered)
+
+        for bad_schema in ({}, {"schema": "wrong"}):
+            with self.assertRaises(ValueError):
+                render_criterion_acceptance_envelope_markdown(bad_schema)
+
+        secret_val = "s" + "k-" + ("C" * 24)
+        host_val = "/h" + "ome/carol/key"
+        pan_val = "4111" + (" 1111" * 3)
+        for bad_val, expected in (
+            (secret_val, "secret_pattern_detected"),
+            (host_val, "host_path_leak"),
+            (pan_val, "payment_card_pan_forbidden"),
+        ):
+            bad_report = dict(report, findings=[bad_val])
+            with self.assertRaisesRegex(ValueError, expected):
+                render_criterion_acceptance_envelope_markdown(bad_report)
 
 
 if __name__ == "__main__":

@@ -21,6 +21,9 @@ from typing import Any
 CRITERION_ACCEPTANCE_ENVELOPE_SCHEMA = (
     "wellmanifest.conversation-protocol/criterion-acceptance-envelope/v1"
 )
+CRITERION_ACCEPTANCE_ENVELOPE_MARKDOWN_SCHEMA = (
+    "wellmanifest.conversation-protocol/criterion-acceptance-envelope-markdown/v1"
+)
 _HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _RFC3339_UTC_RE = re.compile(
@@ -74,8 +77,9 @@ def _is_positive_int(value: Any) -> bool:
 def _parse_utc(value: Any) -> datetime.datetime | None:
     if not isinstance(value, str) or not _RFC3339_UTC_RE.fullmatch(value):
         return None
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
     try:
-        return datetime.datetime.fromisoformat(value)
+        return datetime.datetime.fromisoformat(normalized)
     except ValueError:
         return None
 
@@ -358,3 +362,82 @@ def validate_criterion_acceptance_envelope(
         missing_requirements=[],
         findings=findings,
     )
+
+
+def _md_cell(value: Any) -> str:
+    if value is None:
+        return "-"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (list, tuple)):
+        text = ", ".join(_md_cell(item) for item in value)
+        return text if text else "-"
+    text = str(value).replace("\r", " ").replace("\n", " ").replace("|", r"\|").strip()
+    return text if text else "-"
+
+
+def render_criterion_acceptance_envelope_markdown(
+    report: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Render a criterion acceptance envelope report as deterministic read-only Markdown."""
+    if (
+        not isinstance(report, Mapping)
+        or report.get("schema") != CRITERION_ACCEPTANCE_ENVELOPE_SCHEMA
+    ):
+        raise ValueError("invalid_criterion_acceptance_envelope_schema")
+    scan_findings: list[str] = []
+    _scan_payload(report, scan_findings)
+    if scan_findings:
+        raise ValueError(",".join(scan_findings))
+
+    lines = [
+        "# Criterion Acceptance Envelope",
+        "",
+        f"- `report_digest`: `{_md_cell(report.get('report_digest'))}`",
+        f"- `status`: `{_md_cell(report.get('status'))}` | `valid`: `{_md_cell(report.get('valid'))}` | `last_successful_stage`: `{_md_cell(report.get('last_successful_stage'))}`",
+        f"- `criterion_id`: `{_md_cell(report.get('criterion_id'))}` | `native_store_ref`: `{_md_cell(report.get('native_store_ref'))}`",
+        f"- `merge_to_review_seconds`: `{_md_cell(report.get('merge_to_review_seconds'))}` | `merge_to_decision_seconds`: `{_md_cell(report.get('merge_to_decision_seconds'))}`",
+        (
+            "- `authority`: `advisory_only`"
+            " | `grants_execution_authority`: `false`"
+            " | `auto_accept`: `false`"
+            " | `auto_import`: `false`"
+            " | `acceptance_granted`: `false`"
+            " | `production_gate`: `HOLD`"
+        ),
+        "",
+        "## Missing Requirements",
+        "",
+    ]
+    missing = report.get("missing_requirements")
+    if isinstance(missing, list) and missing:
+        for item in missing:
+            lines.append(f"- `{_md_cell(item)}`")
+    else:
+        lines.append("_none_")
+
+    lines.extend(["", "## Findings", ""])
+    report_findings = report.get("findings")
+    if isinstance(report_findings, list) and report_findings:
+        for item in report_findings:
+            lines.append(f"- `{_md_cell(item)}`")
+    else:
+        lines.append("_none_")
+
+    markdown = "\n".join(lines) + "\n"
+    markdown_digest = "sha256:" + hashlib.sha256(markdown.encode("utf-8")).hexdigest()
+    return {
+        "schema": CRITERION_ACCEPTANCE_ENVELOPE_MARKDOWN_SCHEMA,
+        "valid": True,
+        "status": _md_cell(report.get("status")),
+        "last_successful_stage": _md_cell(report.get("last_successful_stage")),
+        "report_digest": _md_cell(report.get("report_digest")),
+        "markdown_digest": markdown_digest,
+        "markdown": markdown,
+        "authority": "advisory_only",
+        "grants_execution_authority": False,
+        "auto_accept": False,
+        "auto_import": False,
+        "acceptance_granted": False,
+        "production_gate": "HOLD",
+    }
