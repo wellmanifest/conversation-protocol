@@ -1,0 +1,87 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-024",
+  "summary": "Qualify two-repo distinct-byte artifacts and deterministic static README projection",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-024/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/readme_drift_qualifier.py",
+    "tests/test_readme_drift_qualifier.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "ba717e7f74ff35ae65ffa18c6ad55a3c49b529ca",
+    "targetBranch": "main",
+    "outcome": "Qualify two-repo same-path distinct-byte artifacts (preserving repo, revision, license, visibility, sha256 identity) in qualify_readme_drift_and_collisions and add pure deterministic LLM-off render_static_readme_projection in standard/readme_drift_qualifier.py with zero-skip tests for Atlas r6.59 item 5 without granting authority.",
+    "nonGoals": [
+      "Modifying operations/dockuri.json, schemas/*, existing standard/* modules, or foreign worktree ticket-013.",
+      "Changing the existing 8-parameter signature of qualify_readme_drift_and_collisions.",
+      "Auto-publishing READMEs or granting execution, import, or acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 25,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend pure stdlib standard/readme_drift_qualifier.py under application-owned paths while keeping qualify_readme_drift_and_collisions backward compatible with operations/dockuri.json.",
+      "components": [
+        {
+          "name": "readme-drift-qualifier",
+          "paths": [
+            "standard/readme_drift_qualifier.py",
+            "tests/test_readme_drift_qualifier.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add cross_repo_shared_paths to qualify_readme_drift_and_collisions artifact_summary and add render_static_readme_projection(...) in standard/readme_drift_qualifier.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_readme_drift_qualifier.py' -v"
+        ],
+        "evidence": "12/12 zero-skip unit tests pass including two-repo docs/icons/plan.svg distinct-byte identity and deterministic two-checkout static projection."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check standard/readme_drift_qualifier.py tests/test_readme_drift_qualifier.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v",
+          "wellman check --json",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Ruff clean, full suite green, wellman specification passed, and GOV-PASS."
+      }
+    ]
+  }
+}
