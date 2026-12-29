@@ -1,0 +1,93 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-022",
+  "summary": "Add read-only README drift, artifact collision, and source-join qualifier for Atlas r6.58",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-022/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/readme_drift_qualifier.py",
+    "tests/test_readme_drift_qualifier.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "cf7b16beff96c9d02ee52fade181e5889b10e02a",
+    "targetBranch": "main",
+    "outcome": "Add pure stdlib read-only README drift, repo-scoped artifact collision, dependency cycle, and source-join qualifier (standard/readme_drift_qualifier.py) with unit tests (tests/test_readme_drift_qualifier.py) for Atlas r6.58 item 5 without granting authority.",
+    "nonGoals": [
+      "Modifying operations/dockuri.json, schemas/*, existing standard/* modules, or foreign worktree ticket-013.",
+      "Building a new renderer, auto-publishing READMEs, or granting execution/import/acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add standalone pure stdlib standard/readme_drift_qualifier.py and tests/test_readme_drift_qualifier.py under application-owned paths.",
+      "components": [
+        {
+          "name": "readme-drift-qualifier",
+          "paths": [
+            "standard/readme_drift_qualifier.py",
+            "tests/test_readme_drift_qualifier.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add qualify_readme_drift_and_collisions(...) in standard/readme_drift_qualifier.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_readme_drift_qualifier.py -v"
+        ],
+        "evidence": "All README drift, collision, cycle, source-join, and secret-scan unit tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check standard/readme_drift_qualifier.py tests/test_readme_drift_qualifier.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m compileall -q standard tests"
+        ],
+        "evidence": "Zero ruff errors, full unit test suite passes, and compileall succeeds."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 wellman errors and GOV-PASS."
+      }
+    ]
+  }
+}
