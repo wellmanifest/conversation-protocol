@@ -352,6 +352,69 @@
           "production_gate": {"const": "HOLD"}
         }
       }
+    },
+    {
+      "id": "validate_scoped_readme_render",
+      "name": "validate_scoped_readme_render",
+      "uri": "proc://wellmanifest-conversation-protocol/validate-scoped-readme-render/v1",
+      "desc": "Validate multi-project scoped deterministic README renders for drift, non-executable Markdown, SPDX license, visibility, and source labels read-only without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/readme_render_policy.py:validate_scoped_readme_render",
+      "tags": ["conversation-protocol", "readme-policy", "intersystem", "atlas-r660"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["projects"],
+        "properties": {
+          "projects": {"type": "array", "items": {"type": "object"}},
+          "allowed_licenses": {"type": "array", "items": {"type": "string"}},
+          "allowed_visibilities": {"type": "array", "items": {"type": "string"}},
+          "require_generated_marker": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "valid",
+          "status",
+          "project_count",
+          "clean_count",
+          "drifted_count",
+          "project_results",
+          "shared_readme_paths",
+          "findings",
+          "report_digest",
+          "authority",
+          "grants_execution_authority",
+          "auto_publish",
+          "auto_import",
+          "acceptance_granted",
+          "production_gate"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation-protocol/readme-render-policy/v1"},
+          "valid": {"type": "boolean"},
+          "status": {"type": "string", "enum": ["QUALIFIED", "HOLD"]},
+          "project_count": {"type": "integer", "minimum": 0},
+          "clean_count": {"type": "integer", "minimum": 0},
+          "drifted_count": {"type": "integer", "minimum": 0},
+          "project_results": {"type": "array", "items": {"type": "object"}},
+          "shared_readme_paths": {"type": "array", "items": {"type": "object"}},
+          "findings": {"type": "array", "items": {"type": "string"}},
+          "report_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "authority": {"const": "advisory_only"},
+          "grants_execution_authority": {"const": false},
+          "auto_publish": {"const": false},
+          "auto_import": {"const": false},
+          "acceptance_granted": {"const": false},
+          "production_gate": {"const": "HOLD"}
+        }
+      }
     }
   ]
 }
