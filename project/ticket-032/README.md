@@ -13,7 +13,11 @@ v1 operations expose anonymous item objects to API mapping. Name their
 actual fields without changing v1 value constraints. Cover the two scoped
 README previews and their source labels. Preserve pure effects, both
 renderers, advisory decisions and all unrelated operation declarations.
-No imports from document content, service calls, publication or merge.
+No imports from document content or service calls.
+
+On 2026-12-29 the owner authorized this change for protected review and
+merge into `main`. The independent Validator must approve the exact head.
+The request excludes releases and deployment.
 
 ## Acceptance criteria
 
