@@ -1,0 +1,149 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-conversation-protocol",
+  "repository": "https://github.com/wellmanifest/conversation-protocol",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "validate_event",
+      "name": "validate_event",
+      "uri": "proc://wellmanifest-conversation-protocol/validate-event/v1",
+      "desc": "Validate a single conversation-protocol cp-01 event record without mutating state or granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/reference.py:validate",
+      "tags": ["conversation-protocol", "cp-01", "validate"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event"],
+        "properties": {
+          "event": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["valid"],
+        "properties": {
+          "valid": {"type": "boolean"}
+        }
+      }
+    },
+    {
+      "id": "project_conversation_view",
+      "name": "project_conversation_view",
+      "uri": "proc://wellmanifest-conversation-protocol/project-view/v1",
+      "desc": "Project a sequence of validated cp-01 conversation events into a read-only topic/queue view.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/reference.py:view",
+      "tags": ["conversation-protocol", "cp-01", "readback"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["events"],
+        "properties": {
+          "events": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "validate_moderation_event",
+      "name": "validate_moderation_event",
+      "uri": "proc://wellmanifest-conversation-protocol/validate-moderation-event/v1",
+      "desc": "Validate a single cp-04 human/agent moderation event record without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/moderation.py:validate",
+      "tags": ["conversation-protocol", "cp-04", "moderation"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["event"],
+        "properties": {
+          "event": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["valid"],
+        "properties": {
+          "valid": {"type": "boolean"}
+        }
+      }
+    },
+    {
+      "id": "project_moderation_view",
+      "name": "project_moderation_view",
+      "uri": "proc://wellmanifest-conversation-protocol/project-moderation-view/v1",
+      "desc": "Project a sequence of cp-04 moderation events into a read-only moderation state view.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/moderation.py:view",
+      "tags": ["conversation-protocol", "cp-04", "moderation"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["events"],
+        "properties": {
+          "events": {"type": "array", "items": {"type": "object"}}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "calibrate_forecast",
+      "name": "calibrate_forecast",
+      "uri": "proc://wellmanifest-conversation-protocol/calibrate-forecast/v1",
+      "desc": "Calibrate cp-03 pre-execution forecasts against recorded outcomes for a cohort and window without mutating state.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/forecast.py:calibrate",
+      "tags": ["conversation-protocol", "cp-03", "forecast"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["forecasts", "outcomes", "cohort", "start", "end", "at"],
+        "properties": {
+          "forecasts": {"type": "array", "items": {"type": "object"}},
+          "outcomes": {"type": "array", "items": {"type": "object"}},
+          "cohort": {"type": "string"},
+          "start": {"type": "string"},
+          "end": {"type": "string"},
+          "at": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "evaluate_exchange_lifecycle",
+      "name": "evaluate_exchange_lifecycle",
+      "uri": "proc://wellmanifest-conversation-protocol/evaluate-exchange-lifecycle/v1",
+      "desc": "Evaluate transport-neutral URIExchange artifact-exchange manifests and lifecycle events without opening sockets or granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/artifact_exchange.py:evaluate_exchange_lifecycle",
+      "tags": ["conversation-protocol", "uriexchange", "artifact-exchange", "readback"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["manifests", "events", "authorized_scopes", "trusted_senders"],
+        "properties": {
+          "manifests": {"type": "array", "items": {"type": "object"}},
+          "events": {"type": "array", "items": {"type": "object"}},
+          "authorized_scopes": {"type": "array", "items": {"type": "string"}},
+          "trusted_senders": {"type": "array", "items": {"type": "string"}},
+          "decision_states": {"type": ["object", "null"]},
+          "verify_self_digest": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
