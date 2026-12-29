@@ -13,7 +13,11 @@ example still rendered after dropping any one of visibility, digest, revision
 or license from an artifact. Hold incomplete public projections. Preserve
 explicit nonpublic previews and the approved Registry inputs. This local
 check verifies metadata presence. Export rights remain with the Registry
-owner. No changes to the manifest, live state, external services or publication.
+owner. No changes to the manifest, live state, external services or publication settings.
+
+On 2026-12-29 the owner authorized this change for protected review and
+merge into `main`. The independent Validator must approve the exact head.
+The request excludes releases and deployment.
 
 ## Acceptance criteria
 
