@@ -483,6 +483,63 @@
           "production_gate": {"const": "HOLD"}
         }
       }
+    },
+    {
+      "id": "render_criterion_acceptance_envelope_markdown",
+      "name": "render_criterion_acceptance_envelope_markdown",
+      "uri": "proc://wellmanifest-conversation-protocol/render-criterion-acceptance-envelope-markdown/v1",
+      "desc": "Render a criterion acceptance envelope report as deterministic read-only Markdown after secret and schema validation without granting acceptance or authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/criterion_acceptance_envelope.py:render_criterion_acceptance_envelope_markdown",
+      "tags": ["conversation-protocol", "criterion-acceptance-envelope", "markdown", "atlas-r662"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["report"],
+        "properties": {
+          "report": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "valid",
+          "status",
+          "last_successful_stage",
+          "report_digest",
+          "markdown_digest",
+          "markdown",
+          "authority",
+          "grants_execution_authority",
+          "auto_accept",
+          "auto_import",
+          "acceptance_granted",
+          "production_gate"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation-protocol/criterion-acceptance-envelope-markdown/v1"},
+          "valid": {"type": "boolean"},
+          "status": {
+            "type": "string",
+            "enum": ["QUALIFIED_READBACK_CANDIDATE", "READY_FOR_OWNER_REVIEW", "HOLD"]
+          },
+          "last_successful_stage": {
+            "type": "string",
+            "enum": ["A0", "A1", "A2", "A3_READY_FOR_OWNER", "A4_READBACK_CANDIDATE"]
+          },
+          "report_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "markdown_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "markdown": {"type": "string"},
+          "authority": {"const": "advisory_only"},
+          "grants_execution_authority": {"const": false},
+          "auto_accept": {"const": false},
+          "auto_import": {"const": false},
+          "acceptance_granted": {"const": false},
+          "production_gate": {"const": "HOLD"}
+        }
+      }
     }
   ]
 }
