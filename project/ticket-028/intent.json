@@ -1,0 +1,86 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-028",
+  "summary": "Add read-only criterion acceptance decision envelope validator for Atlas r6.61",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-028/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/criterion_acceptance_envelope.py",
+    "tests/test_criterion_acceptance_envelope.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "4cd6ccb4c69747a984a645239659d39dbd23b686",
+    "targetBranch": "main",
+    "outcome": "Add read-only validate_criterion_acceptance_envelope in standard/criterion_acceptance_envelope.py and unit tests in tests/test_criterion_acceptance_envelope.py for Atlas r6.61.",
+    "nonGoals": [
+      "Modifying operations/* or foreign worktree ticket-013.",
+      "Granting execution, acceptance, auto-import, or publication authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Stdlib-only fail-closed envelope validator bridging A0-A4 acceptance pilot stages without modifying native stores or granting acceptance.",
+      "components": [
+        {
+          "name": "criterion-acceptance-envelope",
+          "paths": [
+            "standard/criterion_acceptance_envelope.py",
+            "tests/test_criterion_acceptance_envelope.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Expose standard/criterion_acceptance_envelope.py:validate_criterion_acceptance_envelope."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_criterion_acceptance_envelope.py' -v"
+        ],
+        "evidence": "All A0-A4 stages, non-criterion basis rejections, self-review, inverted windows, security scans, and determinism pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check standard/criterion_acceptance_envelope.py tests/test_criterion_acceptance_envelope.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q",
+          "wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Zero ruff errors, full unit suite passes, wellman 0 errors, and GOV-PASS."
+      }
+    ]
+  }
+}
