@@ -1,0 +1,83 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-020",
+  "summary": "Prepare DockURI manifest tests for index_markdown_artifacts",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-020/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "aa4a67a7e700ef5513908a7dc9d2136b03303957",
+    "targetBranch": "main",
+    "outcome": "Update tests/test_dockuri_manifest.py so additive DockURI registration of index_markdown_artifacts passes CI while strictly verifying URI, runtimeRef, pure effects, closed HOLD outputSchema constants, and synthetic smoke invocation.",
+    "nonGoals": [
+      "Modifying operations/dockuri.json, standard/*, or foreign worktree ticket-013.",
+      "Granting execution, auto-import, or publication authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Relax exact op-count equality to subset/minimum checks and add conditional conformance and smoke assertions for index_markdown_artifacts under application-owned tests/**.",
+      "components": [
+        {
+          "name": "dockuri-manifest-tests",
+          "paths": [
+            "tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check tests/test_dockuri_manifest.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_dockuri_manifest.py -v"
+        ],
+        "evidence": "Manifest conformance tests pass with 0 ruff errors and 0 skips."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m compileall -q standard tests",
+          "wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Full test suite, compileall, wellman check, and GOV-PASS."
+      }
+    ]
+  }
+}

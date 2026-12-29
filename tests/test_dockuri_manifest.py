@@ -52,7 +52,7 @@ class ConversationProtocolDockuriManifestTests(unittest.TestCase):
         self.assertIs(manifest["grants_execution_authority"], False)
 
         ops = manifest["operations"]
-        self.assertEqual(len(ops), 6)
+        self.assertGreaterEqual(len(ops), 6)
         ids = [op["id"] for op in ops]
         uris = [op["uri"] for op in ops]
         self.assertEqual(len(ids), len(set(ids)))
@@ -66,7 +66,7 @@ class ConversationProtocolDockuriManifestTests(unittest.TestCase):
             "calibrate_forecast",
             "evaluate_exchange_lifecycle",
         }
-        self.assertEqual(set(ids), expected_ids)
+        self.assertTrue(expected_ids.issubset(set(ids)))
 
         for op in ops:
             self.assertTrue(op["uri"].startswith("proc://wellmanifest-conversation-protocol/"))
@@ -77,6 +77,31 @@ class ConversationProtocolDockuriManifestTests(unittest.TestCase):
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
             self.assertEqual(op["outputSchema"]["type"], "object")
 
+        by_id = {op["id"]: op for op in ops}
+        if "index_markdown_artifacts" in by_id:
+            entry = by_id["index_markdown_artifacts"]
+            self.assertEqual(
+                entry["uri"],
+                "proc://wellmanifest-conversation-protocol/index-markdown-artifacts/v1",
+            )
+            self.assertEqual(
+                entry["runtimeRef"],
+                "standard/markdown_artifacts.py:index_markdown_artifacts",
+            )
+            self.assertEqual(entry["effects"], ["pure"])
+            self.assertIs(entry["outputSchema"]["additionalProperties"], False)
+            out_props = entry["outputSchema"]["properties"]
+            self.assertEqual(
+                out_props["schema"],
+                {"const": "wellmanifest.conversation-protocol/markdown-artifact-index/v1"},
+            )
+            self.assertEqual(out_props["authority"], {"const": "advisory_only"})
+            self.assertEqual(out_props["grants_execution_authority"], {"const": False})
+            self.assertEqual(out_props["auto_execute"], {"const": False})
+            self.assertEqual(out_props["auto_import"], {"const": False})
+            self.assertEqual(out_props["acceptance_granted"], {"const": False})
+            self.assertEqual(out_props["production_gate"], {"const": "HOLD"})
+
     def test_runtime_refs_resolve_to_callables(self) -> None:
         manifest = _load_strict(MANIFEST_PATH)
         for op in manifest["operations"]:
@@ -85,6 +110,32 @@ class ConversationProtocolDockuriManifestTests(unittest.TestCase):
             module = _load_module_from_path(rel_path)
             target = getattr(module, symbol, None)
             self.assertTrue(callable(target), f"{op['runtimeRef']} is not callable")
+
+    def test_index_markdown_artifacts_manifest_smoke(self) -> None:
+        manifest = _load_strict(MANIFEST_PATH)
+        entry = next(
+            (op for op in manifest["operations"] if op["id"] == "index_markdown_artifacts"),
+            None,
+        )
+        if entry is None:
+            return
+        rel_path, symbol = entry["runtimeRef"].split(":", 1)
+        fn = getattr(_load_module_from_path(rel_path), symbol)
+        result = fn(
+            doc_id="doc-manifest-smoke",
+            revision="rev-1",
+            markdown_text="# Title {#t1}\nbody\n",
+            source_ref="urn:doc:manifest-smoke",
+        )
+        self.assertTrue(result["valid"])
+        self.assertEqual(result["status"], "INDEXED")
+        self.assertEqual(set(result.keys()), set(entry["outputSchema"]["required"]))
+        self.assertEqual(result["authority"], "advisory_only")
+        self.assertIs(result["grants_execution_authority"], False)
+        self.assertIs(result["auto_execute"], False)
+        self.assertIs(result["auto_import"], False)
+        self.assertIs(result["acceptance_granted"], False)
+        self.assertEqual(result["production_gate"], "HOLD")
 
 
 if __name__ == "__main__":
