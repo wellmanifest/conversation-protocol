@@ -1,0 +1,93 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-019",
+  "summary": "Add read-only Markdown artifact hierarchy indexer for Atlas r6.57",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-019/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/markdown_artifacts.py",
+    "tests/test_markdown_artifacts.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "31fa0f94c210931ac94694338f493197fdb8b166",
+    "targetBranch": "main",
+    "outcome": "Add pure stdlib read-only Markdown artifact hierarchy indexer (standard/markdown_artifacts.py) and unit tests (tests/test_markdown_artifacts.py) matching Atlas r6.56/r6.57 MARKDOWN-ARTIFACTS.md with exact UTF-8 byte spans, raw/semantic SHA-256 hashes, explicit ID validation, fail-closed reference/directive/secret checks, and HOLD invariants.",
+    "nonGoals": [
+      "Modifying operations/dockuri.json, schemas/*, existing standard/* modules, or foreign worktree ticket-013.",
+      "Executing embedded scripts, resolving includes, or granting execution/import/acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add standalone pure stdlib standard/markdown_artifacts.py and tests/test_markdown_artifacts.py under application-owned paths.",
+      "components": [
+        {
+          "name": "markdown-artifact-indexer",
+          "paths": [
+            "standard/markdown_artifacts.py",
+            "tests/test_markdown_artifacts.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add index_markdown_artifacts(...) in standard/markdown_artifacts.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_markdown_artifacts.py -v"
+        ],
+        "evidence": "All Markdown artifact indexer unit tests pass with 0 failures and 0 skips."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check standard/markdown_artifacts.py tests/test_markdown_artifacts.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m compileall -q standard tests"
+        ],
+        "evidence": "Zero ruff errors, full unit test suite passes, and compileall succeeds."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 wellman errors and GOV-PASS."
+      }
+    ]
+  }
+}
