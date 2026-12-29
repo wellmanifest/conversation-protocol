@@ -214,6 +214,68 @@
           "production_gate": {"const": "HOLD"}
         }
       }
+    },
+    {
+      "id": "qualify_readme_drift_and_collisions",
+      "name": "qualify_readme_drift_and_collisions",
+      "uri": "proc://wellmanifest-conversation-protocol/qualify-readme-drift/v1",
+      "desc": "Qualify generated README determinism, manual README drift, repo-scoped artifact ID/path collisions, dependency cycles, and explicit source-join digests read-only without granting authority.",
+      "effects": ["pure"],
+      "runtimeRef": "standard/readme_drift_qualifier.py:qualify_readme_drift_and_collisions",
+      "tags": ["conversation-protocol", "readme-drift", "artifact-collisions", "source-joins", "atlas-r658"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repo", "expected_readme_text", "observed_readme_text"],
+        "properties": {
+          "repo": {"type": "string"},
+          "expected_readme_text": {"type": "string"},
+          "observed_readme_text": {"type": "string"},
+          "rebuilt_readme_text": {"type": ["string", "null"]},
+          "editable_sources": {"type": "array", "items": {"type": "string"}},
+          "artifacts": {"type": "array", "items": {"type": "object"}},
+          "source_joins": {"type": "array", "items": {"type": "object"}},
+          "require_generated_marker": {"type": "boolean"}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "valid",
+          "status",
+          "repo",
+          "readme",
+          "artifact_summary",
+          "source_join_summary",
+          "findings",
+          "report_digest",
+          "authority",
+          "grants_execution_authority",
+          "auto_publish",
+          "auto_import",
+          "acceptance_granted",
+          "production_gate"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation-protocol/readme-drift-qualification/v1"},
+          "valid": {"type": "boolean"},
+          "status": {"type": "string", "enum": ["QUALIFIED", "HOLD"]},
+          "repo": {"type": "string"},
+          "readme": {"type": "object"},
+          "artifact_summary": {"type": "object"},
+          "source_join_summary": {"type": "object"},
+          "findings": {"type": "array", "items": {"type": "string"}},
+          "report_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "authority": {"const": "advisory_only"},
+          "grants_execution_authority": {"const": false},
+          "auto_publish": {"const": false},
+          "auto_import": {"const": false},
+          "acceptance_granted": {"const": false},
+          "production_gate": {"const": "HOLD"}
+        }
+      }
     }
   ]
 }
