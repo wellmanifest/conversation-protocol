@@ -1,0 +1,93 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-026",
+  "summary": "Add read-only scoped README render policy, license/visibility, and non-executable Markdown validator for Atlas r6.60",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-026/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/readme_render_policy.py",
+    "tests/test_readme_render_policy.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "21f91ecdac08db3485bedd81cdb461b288f5b3d0",
+    "targetBranch": "main",
+    "outcome": "Add pure stdlib read-only scoped README render policy validator (standard/readme_render_policy.py) and unit tests (tests/test_readme_render_policy.py) enforcing license/visibility, source labels, non-executable Markdown, deterministic rebuilds, drift detection, and cross-repo distinct-byte qualification for Atlas r6.60 item 4.",
+    "nonGoals": [
+      "Modifying operations/dockuri.json, existing standard/* modules, or foreign worktree ticket-013.",
+      "Publishing READMEs or granting execution/import/acceptance authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add standalone pure stdlib standard/readme_render_policy.py and tests/test_readme_render_policy.py under application-owned paths.",
+      "components": [
+        {
+          "name": "readme-render-policy",
+          "paths": [
+            "standard/readme_render_policy.py",
+            "tests/test_readme_render_policy.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Expose validate_scoped_readme_render in standard/readme_render_policy.py."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "ruff check standard/readme_render_policy.py tests/test_readme_render_policy.py",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_readme_render_policy.py' -v"
+        ],
+        "evidence": "All scoped README render policy unit tests pass with 0 ruff errors."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -q",
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m compileall -q standard tests"
+        ],
+        "evidence": "Full unit test suite and compileall pass."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "wellman check",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "0 wellman errors and GOV-PASS."
+      }
+    ]
+  }
+}
