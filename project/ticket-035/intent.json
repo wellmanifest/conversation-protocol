@@ -1,0 +1,74 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-035",
+  "summary": "Close remaining four bare_object outputSchemas in operations/dockuri.json",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-035/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "1d26b2a92393f34788219d97579df45e16e6babd",
+    "targetBranch": "main",
+    "outcome": "Close the remaining four bare_object outputSchemas (project_conversation_view, project_moderation_view, calibrate_forecast, evaluate_exchange_lifecycle) in operations/dockuri.json with closed additionalProperties:false schemas matching the existing runtime implementations.",
+    "nonGoals": [
+      "Modifying standard/* or tests/* in this integration workstream ticket.",
+      "Adding new catalog operations or granting execution, acceptance, auto-import, or publication authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Tighten four existing wellmanifest.dockuri/manifest/v1 outputSchema definitions in operations/dockuri.json to match exact live return shapes of standard/{reference,moderation,forecast,artifact_exchange}.py.",
+      "components": [
+        {
+          "name": "conversation-protocol-dockuri-manifest",
+          "paths": [
+            "operations/dockuri.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh",
+          "PYTHONDONTWRITEBYTECODE=1 wellman check"
+        ],
+        "evidence": "project/ticket-035/README.md"
+      }
+    ]
+  }
+}

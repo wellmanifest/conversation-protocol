@@ -47,7 +47,39 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "conversation",
+          "seq",
+          "owner",
+          "participants",
+          "topics",
+          "consents",
+          "ignored"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation/view/v1alpha1"},
+          "conversation": {"type": "string", "minLength": 1},
+          "seq": {"type": "integer", "minimum": 0},
+          "owner": {"type": "string", "minLength": 1},
+          "participants": {"type": "array", "items": {"type": "string", "minLength": 1}},
+          "topics": {"type": "array", "items": {"type": "object"}},
+          "consents": {"type": "array", "items": {"type": "object"}},
+          "ignored": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "reason"],
+              "properties": {
+                "id": {"type": "string", "minLength": 1},
+                "reason": {"type": "string", "minLength": 1}
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -92,7 +124,30 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "conversation",
+          "seq",
+          "owner",
+          "members",
+          "work",
+          "stops",
+          "conflicts",
+          "ignored"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation/moderation-view/v1alpha1"},
+          "conversation": {"type": "string", "minLength": 1},
+          "seq": {"type": "integer", "minimum": 0},
+          "owner": {"type": "string", "minLength": 1},
+          "members": {"type": "array", "items": {"type": "object"}},
+          "work": {"type": "array", "items": {"type": "object"}},
+          "stops": {"type": "array", "items": {"type": "object"}},
+          "conflicts": {"type": "array", "items": {"type": "object"}},
+          "ignored": {"type": "array", "items": {"type": "object"}}
+        }
       }
     },
     {
@@ -117,7 +172,55 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "cohort",
+          "from",
+          "to",
+          "at",
+          "state",
+          "measured",
+          "counts",
+          "middle_deviation_seconds"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation/calibration/v1alpha1"},
+          "cohort": {"type": "string"},
+          "from": {"type": "string"},
+          "to": {"type": "string"},
+          "at": {"type": "string"},
+          "state": {"type": "string", "enum": ["usable", "insufficient"]},
+          "measured": {"type": "integer", "minimum": 0},
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "inside",
+              "below",
+              "above",
+              "open",
+              "late",
+              "unproven",
+              "not_completed",
+              "unmeasured",
+              "no_estimate"
+            ],
+            "properties": {
+              "inside": {"type": "integer", "minimum": 0},
+              "below": {"type": "integer", "minimum": 0},
+              "above": {"type": "integer", "minimum": 0},
+              "open": {"type": "integer", "minimum": 0},
+              "late": {"type": "integer", "minimum": 0},
+              "unproven": {"type": "integer", "minimum": 0},
+              "not_completed": {"type": "integer", "minimum": 0},
+              "unmeasured": {"type": "integer", "minimum": 0},
+              "no_estimate": {"type": "integer", "minimum": 0}
+            }
+          },
+          "middle_deviation_seconds": {"type": ["number", "null"]}
+        }
       }
     },
     {
@@ -142,7 +245,48 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "exchange_id",
+          "latest_revision",
+          "current_state",
+          "revision_states",
+          "deduped_manifests",
+          "deduped_events",
+          "findings",
+          "execution_authority",
+          "auto_import",
+          "readback_proves_execution"
+        ],
+        "properties": {
+          "schema": {"const": "wellmanifest.conversation/artifact-exchange-summary/v1alpha1"},
+          "exchange_id": {"type": ["string", "null"]},
+          "latest_revision": {"type": ["integer", "null"]},
+          "current_state": {
+            "type": "string",
+            "enum": [
+              "PROPOSED",
+              "RECEIVED",
+              "VERIFIED",
+              "READBACK",
+              "HOLD",
+              "REJECTED",
+              "SUPERSEDED"
+            ]
+          },
+          "revision_states": {
+            "type": "object",
+            "additionalProperties": {"type": "string"}
+          },
+          "deduped_manifests": {"type": "integer", "minimum": 0},
+          "deduped_events": {"type": "integer", "minimum": 0},
+          "findings": {"type": "array", "items": {"type": "object"}},
+          "execution_authority": {"const": false},
+          "auto_import": {"const": false},
+          "readback_proves_execution": {"const": false}
+        }
       }
     },
     {
