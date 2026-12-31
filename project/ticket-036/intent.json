@@ -1,0 +1,88 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-036",
+  "summary": "Add head comparison and ACK sidecar for exchange continuity",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-036/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "standard/head_sidecar.py",
+    "tests/test_head_sidecar.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "targetBranch": "main",
+    "acceptedBaseSha": "9801688238cff3da8ec955c0320a8cd7793ab716",
+    "outcome": "Head comparison and ACK sidecar module distinguishes missing/divergent heads, delivered-not-applied, topic.closed without readback, and target-observed without modifying closed event/v1alpha1.",
+    "nonGoals": [
+      "No modification to standard/reference.py (pinned sha256 277fe540...) or schemas/event.schema.json.",
+      "No execution authority or transport changes."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "runtimeDependencies": [],
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep peer head comparison and delivery ACK in a separate sidecar module reusing reference.validate, _AT, _URI, and ConversationError.",
+      "components": [
+        {
+          "name": "head-ack-sidecar",
+          "paths": [
+            "standard/head_sidecar.py",
+            "tests/test_head_sidecar.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "rollback": "Remove standard/head_sidecar.py and tests/test_head_sidecar.py.",
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      }
+    },
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 -m unittest discover -s tests -p 'test_*.py'"
+        ],
+        "evidence": "All existing tests and new head sidecar tests pass."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python3 -m unittest tests/test_head_sidecar.py"
+        ],
+        "evidence": "All 4 synthetic head fixtures match expected outcomes and topic.closed never substitutes for readback."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "sha256sum standard/reference.py"
+        ],
+        "evidence": "Pinned reference.py hash remains unchanged and closed event/v1alpha1 rejects extra ACK fields."
+      }
+    ]
+  }
+}
